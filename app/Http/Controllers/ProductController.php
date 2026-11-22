@@ -260,23 +260,49 @@ class ProductController extends Controller
         return response()->json(['barcode' => \App\Support\BarcodeGenerator::unique()]);
     }
 
-    public function downloadTemplate()
+    /** Excel template for one company; with_items=1 also lists its current items (to update prices in bulk). */
+    public function downloadTemplate(Request $request)
     {
-        return Excel::download(new ProductTemplateExport, 'product_template.xlsx');
+        $companyId = $request->company_id ?: $this->pickedCompanyId() ?: $this->scopedCompanies()->first()?->id;
+        $company = $this->authorizeCompanyId($companyId);
+        $withItems = $request->boolean('with_items');
+
+        $file = 'items_' . \Illuminate\Support\Str::slug($company->company_code ?: $company->company_name) . ($withItems ? '_current' : '_template') . '.xlsx';
+        return Excel::download(new ProductTemplateExport($company, $withItems), $file);
     }
 
     public function import(Request $request)
     {
         $request->validate([
-            'file'       => 'required|mimes:xlsx,csv|max:5120',   // 5 MB
+            'file'       => 'required|file|mimes:xlsx,xls,csv|max:5120',   // 5 MB
             'company_id' => 'required',
+        ], [
+            'file.mimes' => 'Upload the Excel file (.xlsx) downloaded from Download Template.',
         ]);
 
         $company = $this->authorizeCompanyId($request->company_id);
 
-        Excel::import(new ProductImport($company->branch_id, $company->id), $request->file('file'));
+        $import = new ProductImport($company);
+        try {
+            \Illuminate\Support\Facades\DB::transaction(fn () => Excel::import($import, $request->file('file')));
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->withErrors('Could not read this file. Use the template from Download Template and keep its headings.');
+        }
 
-        return back()->with('success', 'Products imported successfully');
+        $summary = __('Import for :company: :created added, :updated updated, :skipped skipped.', [
+            'company' => $company->company_code ?: $company->company_name,
+            'created' => $import->created, 'updated' => $import->updated, 'skipped' => count($import->skipped),
+        ]);
+        $redirect = back()->with('success', $summary);
+        if ($import->skipped) {
+            $shown = array_slice($import->skipped, 0, 20);
+            if (count($import->skipped) > 20) {
+                $shown[] = '… ' . (count($import->skipped) - 20) . ' more row(s) skipped.';
+            }
+            $redirect = $redirect->withErrors($shown);
+        }
+        return $redirect;
     }
 
     private function validateItem(Request $request, ?Product $product = null): void

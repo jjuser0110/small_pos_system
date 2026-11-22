@@ -1,6 +1,6 @@
 {{-- One row of a stock entry. Used by the page and returned on its own when a row is added (no page reload).
      data-label gives each cell its name when the table turns into cards on a phone. --}}
-@php $baseUnit = $row->product->uom_dt->label ?? 'units'; @endphp
+@php $baseUnit = $row->product->uom_dt->uom_unit ?? 'units'; @endphp
 <tr data-id="{{ $row->id }}" data-url="{{ route('batch.updateOpenItem', $row) }}">
     <td class="js-no" data-label="No">{{ $index + 1 }}</td>
     <td data-label="Barcode">{{ $row->product->barcode ?? '' }}</td>

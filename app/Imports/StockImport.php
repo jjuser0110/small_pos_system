@@ -72,6 +72,24 @@ class StockImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
             }
 
             /* -------------------------
+             | Already on this stock entry: add to that row (each item is listed once)
+             |--------------------------*/
+            $existing = BatchItem::where('batch_id', $this->batch->id)->where('product_id', $product->id)->first();
+            if ($existing) {
+                $qty = (float) $existing->quantity + $quantity;
+                $total = round((float) $existing->total_cost + $totalCost, 2);
+                $existing->update([
+                    'quantity'      => $qty,
+                    'balance'       => $qty,
+                    'total_cost'    => $total,
+                    'cost_per_unit' => $qty > 0 ? round($total / $qty, 4) : 0,
+                    // now counted in base units
+                    'entry_unit_id' => null, 'entry_unit' => null, 'entry_qty' => null, 'entry_cost' => null,
+                ]);
+                continue;
+            }
+
+            /* -------------------------
              | Create batch item (same as addBatchItem)
              |--------------------------*/
             BatchItem::create([

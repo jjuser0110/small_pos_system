@@ -11,7 +11,7 @@
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+      content="width=device-width, initial-scale=1.0" />
 
     <title>FsMart</title>
 
@@ -46,7 +46,8 @@
 
     <!-- Page CSS -->
     <!-- Page -->
-    <link rel="stylesheet" href="{{ asset('assets/vendor/css/pages/page-auth.css') }}?v=2" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="{{ asset('assets/css/fsmart.css') }}?v={{ filemtime(public_path('assets/css/fsmart.css')) }}" />
     <script>
       var assetsPath = "{{ asset('assets/') }}/";
       var templateName = "frest";
@@ -58,107 +59,69 @@
   </head>
 
   <body>
-    <!-- Content -->
-
-    <div class="container-xxl">
-      <div class="authentication-wrapper authentication-basic container-p-y">
-        <div class="authentication-inner py-4">
-          <!-- Register -->
-          <div class="card">
-            <div class="card-body">
-              <!-- Logo -->
-              <div class="app-brand justify-content-center">
-                <a href="{{route('home')}}" class="app-brand-link gap-2">
-                  <img src="{{ asset('assets/logo-fsmart.svg') }}?v=2" alt="{{ __('Logo') }}" style="width:80%; display:block; margin:0 auto;" />
-                </a>
-              </div>
-              <!-- /Logo -->
-              <div class="d-flex justify-content-center mb-3">@include('layouts.pref-switch', ['variant' => 'plain'])</div>
-              <!-- <h4 class="mb-2">Welcome to Frest! 👋</h4>
-              <p class="mb-4">Please sign-in to your account and start the adventure</p> -->
-
-              <form class="mb-3" action="{{ route('login') }}" method="POST">
-                @csrf
-                <div class="mb-3">
-                  <label for="email" class="form-label">{{ __('Username') }}</label>
-                  <input type="text" class="form-control" id="username" name="username" placeholder="{{ __('Enter your username') }}" autofocus />
-                </div>
-                <div class="mb-3 form-password-toggle">
-                  <div class="d-flex justify-content-between">
-                    <label class="form-label" for="password">{{ __('Password') }}</label>
-                    <!-- <a href="auth-forgot-password-basic.html">
-                      <small>Forgot Password?</small>
-                    </a> -->
-                  </div>
-                  <div class="input-group input-group-merge">
-                    <input type="password" id="password" class="form-control" name="password" placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" aria-describedby="password" />
-                    <span class="input-group-text cursor-pointer"><i class="bx bx-hide"></i></span>
-                  </div>
-                </div>
-                <!-- <div class="mb-3">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="remember-me" />
-                    <label class="form-check-label" for="remember-me"> Remember Me </label>
-                  </div>
-                </div> -->
-                @if ($errors->any())
-                    <div class="alert alert-danger" id="error-alert">
-                        <ul class="mb-0">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-
-                    <script>
-                        // Close alert after 5 seconds (5000 milliseconds)
-                        setTimeout(() => {
-                            const alert = document.getElementById('error-alert');
-                            if (alert) {
-                                alert.style.transition = "opacity 0.5s ease";
-                                alert.style.opacity = "0";
-                                setTimeout(() => alert.remove(), 500); // remove after fade out
-                            }
-                        }, 5000);
-                    </script>
-                @endif
-                <div class="mb-3">
-                  <button class="btn btn-primary d-grid w-100" type="submit">{{ __('Sign in') }}</button>
-                </div>
-              </form>
-
-              <!-- <p class="text-center">
-                <span>New on our platform?</span>
-                <a href="auth-register-basic.html">
-                  <span>Create an account</span>
-                </a>
-              </p>
-
-              <div class="divider my-4">
-                <div class="divider-text">or</div>
-              </div>
-
-              <div class="d-flex justify-content-center">
-                <a href="javascript:;" class="btn btn-icon btn-label-facebook me-3">
-                  <i class="tf-icons bx bxl-facebook"></i>
-                </a>
-
-                <a href="javascript:;" class="btn btn-icon btn-label-google-plus me-3">
-                  <i class="tf-icons bx bxl-google-plus"></i>
-                </a>
-
-                <a href="javascript:;" class="btn btn-icon btn-label-twitter">
-                  <i class="tf-icons bx bxl-twitter"></i>
-                </a>
-              </div> -->
-            </div>
-          </div>
-          <!-- /Register -->
+    <div class="fs-auth">
+      {{-- left: brand panel (desktop and tablet landscape) --}}
+      <aside class="fs-auth-hero">
+        <div>
+          <span class="fs-auth-logo"><img src="{{ asset('assets/logo-fsmart.svg') }}?v=2" alt="FsMart" /></span>
         </div>
-      </div>
-    </div>
+        <div>
+          <h1>{{ __('Sell faster. Know your stock. See your profit.') }}</h1>
+          <p class="lead">{{ __('One simple system for your counters, stock and reports, across every branch and company.') }}</p>
+          <ul class="fs-auth-features">
+            <li><i class="bx bx-barcode-reader"></i> {{ __('Quick counter with barcode scanning') }}</li>
+            <li><i class="bx bx-package"></i> {{ __('Stock, transfers and expiry dates') }}</li>
+            <li><i class="bx bx-line-chart"></i> {{ __('Shift reports and profit at a glance') }}</li>
+          </ul>
+        </div>
+        <small>© 2026 {{ __('made with ❤️ by') }} FsMart</small>
+      </aside>
 
-    <!-- / Content -->
+      {{-- right: sign in --}}
+      <main class="fs-auth-panel">
+        <div class="fs-auth-top">
+          <a href="{{ route('home') }}" class="fs-auth-mobile-logo"><img src="{{ asset('assets/logo-fsmart.svg') }}?v=2" alt="FsMart" /></a>
+          @include('layouts.pref-switch', ['variant' => 'plain'])
+        </div>
+
+        <div class="fs-auth-form">
+          <h2>{{ __('Welcome back') }} 👋</h2>
+          <p class="subtitle">{{ __('Sign in to your account to continue.') }}</p>
+
+          @if ($errors->any())
+            <div class="alert alert-danger" id="error-alert">
+              @foreach ($errors->all() as $error)
+                <div>{{ __($error) }}</div>
+              @endforeach
+            </div>
+          @endif
+
+          <form action="{{ route('login') }}" method="POST" onsubmit="this.querySelector('button[type=submit]').disabled = true">
+            @csrf
+            <div class="mb-3">
+              <label for="username" class="form-label">{{ __('Username') }}</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bx bx-user"></i></span>
+                <input type="text" class="form-control" id="username" name="username" value="{{ old('username') }}"
+                       placeholder="{{ __('Enter your username') }}" autocomplete="username" autocapitalize="none" autofocus required />
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="password">{{ __('Password') }}</label>
+              <div class="input-group input-group-merge">
+                <span class="input-group-text"><i class="bx bx-lock-alt"></i></span>
+                <input type="password" id="password" class="form-control" name="password" autocomplete="current-password"
+                       placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" aria-describedby="password" required />
+                <span class="input-group-text cursor-pointer" id="togglePassword" role="button" title="{{ __('Show password') }}"><i class="bx bx-hide"></i></span>
+              </div>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">{{ __('Sign in') }} <i class="bx bx-right-arrow-alt ms-1"></i></button>
+          </form>
+        </div>
+
+        <div class="fs-auth-foot d-lg-none">© 2026 {{ __('made with ❤️ by') }} FsMart</div>
+      </main>
+    </div>
 
     <!-- Core JS -->
     <!-- build:js assets/vendor/js/core.js -->
@@ -183,7 +146,15 @@
     <script src="{{ asset('assets/js/main.js') }}"></script>
 
     <!-- Page JS -->
-    <script src="{{ asset('assets/js/pages-auth.js') }}"></script>
+    <script>
+      // show / hide the password
+      document.getElementById('togglePassword').addEventListener('click', function () {
+        var input = document.getElementById('password');
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        this.querySelector('i').className = show ? 'bx bx-show' : 'bx bx-hide';
+      });
+    </script>
   </body>
 </html>
 

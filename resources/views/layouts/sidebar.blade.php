@@ -31,13 +31,13 @@ $currentRoute = request()->route()->getName();
         @endphp
         <li class="menu-item {{ Str::contains($currentRoute, 'home') ? 'active' : ''}}">
             <a href="{{ route('home') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-home-alt"></i>
                 <div>{{ __('Home') }}</div>
             </a>
         </li>
         <li class="menu-item {{ Str::contains($currentRoute, 'counter') ? 'active' : ''}}">
             <a href="{{ route('counter') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-store"></i>
                 <div>{{ __('Go to Counter') }}</div>
             </a>
         </li>
@@ -52,21 +52,21 @@ $currentRoute = request()->route()->getName();
         @if(!$isStaff)
         <li class="menu-item {{ $currentRoute === 'report.index' ? 'active' : ''}}">
             <a href="{{ route('report.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-bar-chart-alt-2"></i>
                 <div>{{ __('Report') }}</div>
             </a>
         </li>
         @endif
         <li class="menu-item {{ Str::contains($currentRoute, 'shift_closing.') ? 'active' : ''}}">
             <a href="{{ route('shift_closing.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-time-five"></i>
                 <div>{{ __('Shift Report') }}</div>
             </a>
         </li>
         @if(!$isStaff)
         <li class="menu-item {{ Str::contains($currentRoute, 'staff_attendance.') ? 'active' : ''}}">
             <a href="{{ route('staff_attendance.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-calendar-check"></i>
                 <div>{{ __('Staff Attendance') }}</div>
             </a>
         </li>
@@ -110,7 +110,7 @@ $currentRoute = request()->route()->getName();
         @if(!$isStaff)
         <li class="menu-item {{ Str::contains($currentRoute, 'stock_adjustment.') ? 'active' : ''}}">
             <a href="{{ route('stock_adjustment.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-slider-alt"></i>
                 <div>{{ __('Stock Adjustment') }}</div>
             </a>
         </li>
@@ -122,13 +122,13 @@ $currentRoute = request()->route()->getName();
         </li>
         <li class="menu-item {{ Str::contains($currentRoute, 'order.') ? 'active' : ''}}">
             <a href="{{ route('order.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-receipt"></i>
                 <div>{{ __('Order') }}</div>
             </a>
         </li>
         <li class="menu-item {{ Str::contains($currentRoute, 'batch.') ? 'active' : ''}}">
             <a href="{{ route('batch.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-package"></i>
                 <div>{{ __('Stock') }}</div>
             </a>
         </li>
@@ -140,7 +140,7 @@ $currentRoute = request()->route()->getName();
         </li>
         <li class="menu-item {{ Str::contains($currentRoute, 'product.') ? 'active' : ''}}">
             <a href="{{ route('product.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-purchase-tag-alt"></i>
                 <div>{{ __('Item List') }}</div>
                 @if($itemDeletePending > 0)
                     <span class="badge bg-danger rounded-pill ms-auto" title="{{ __('Item delete requests') }}">{{ $itemDeletePending }}</span>
@@ -149,7 +149,7 @@ $currentRoute = request()->route()->getName();
         </li>
         <li class="menu-item {{ Str::contains($currentRoute, 'category.') ? 'active' : ''}}">
             <a href="{{ route('category.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-category"></i>
                 <div>{{ __('Category') }}</div>
             </a>
         </li>
@@ -161,32 +161,32 @@ $currentRoute = request()->route()->getName();
         </li>
         <li class="menu-item {{ Str::contains($currentRoute, 'company.index') ? 'active' : ''}}">
             <a href="{{ route('company.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-buildings"></i>
                 <div>{{ __('Company') }}</div>
             </a>
         </li>
         <li class="menu-item {{ Str::contains($currentRoute, 'supplier.index') ? 'active' : ''}}">
             <a href="{{ route('supplier.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-car"></i>
                 <div>{{ __('Supplier') }}</div>
             </a>
         </li>
         <li class="menu-item {{ Str::contains($currentRoute, 'uom.index') ? 'active' : ''}}">
             <a href="{{ route('uom.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-ruler"></i>
                 <div>UOM</div>
             </a>
         </li>
         <li class="menu-item {{ Str::contains($currentRoute, 'receipt_setting.index') ? 'active' : ''}}">
             <a href="{{ route('receipt_setting.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-printer"></i>
                 <div>{{ __('Receipt Setting') }}</div>
             </a>
         </li>
         @if(auth()->user()->role_id == 1)
         <li class="menu-item {{ Str::contains($currentRoute, 'company_staff.index') ? 'active' : ''}}">
             <a href="{{ route('company_staff.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-group"></i>
                 <div>{{ __('Staff') }}</div>
             </a>
         </li>
@@ -202,19 +202,19 @@ $currentRoute = request()->route()->getName();
         @if(auth()->user()->role_id == 1 || auth()->user()->role_id == 2)
         <li class="menu-item {{ Str::contains($currentRoute, 'branch_manager.index') ? 'active' : ''}}">
             <a href="{{ route('branch_manager.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-user-pin"></i>
                 <div>{{ __('Branch Manager') }}</div>
             </a>
         </li>
         <li class="menu-item {{ Str::contains($currentRoute, 'branch.index') ? 'active' : ''}}">
             <a href="{{ route('branch.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-git-branch"></i>
                 <div>{{ __('Branch') }}</div>
             </a>
         </li>
         <li class="menu-item {{ Str::contains($currentRoute, 'payment_method.index') ? 'active' : ''}}">
             <a href="{{ route('payment_method.index') }}" class="menu-link">
-                <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
+                <i class="menu-icon tf-icons bx bx-credit-card"></i>
                 <div>{{ __('Payment Method') }}</div>
             </a>
         </li>

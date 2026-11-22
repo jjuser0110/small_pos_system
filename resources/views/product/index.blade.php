@@ -19,11 +19,11 @@
                 </div>
                 <div class="dt-action-buttons text-end pt-3 pt-md-0">
                     <div class="dt-buttons">
-                        <a class="dt-button create-new btn btn-secondary" type="button" href="{{ route('product.downloadTemplate') }}">
+                        <button type="button" class="dt-button btn btn-secondary" data-bs-toggle="modal" data-bs-target="#uploadProductModal">
                             <span><i class="bx bx-download me-sm-1"></i>
                                 <span class="d-none d-sm-inline-block">{{ __('Download Template') }}</span>
                             </span>
-                        </a>
+                        </button>
 
                         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadProductModal">
 
@@ -67,7 +67,7 @@
                             <td>{{$row->category->category_name??""}}</td>
                             <td>{{$row->barcode??""}}</td>
                             <td data-order="{{ $row->selling_price }}">{{ money($row->selling_price) }}</td>
-                            <td>{{$row->uom_dt->label??""}}</td>
+                            <td>{{$row->uom_dt->uom_unit??""}}</td>
                             <td @if($row->stock_quantity < 0) style="color:red" @endif>{{ $row->stock_quantity + 0 }}</td>
                             <td>
                                 @foreach($row->units as $unit)
@@ -124,40 +124,63 @@
             <div class="modal-content">
 
                 <div class="modal-header">
-                    <h5 class="modal-title">{{ __('Upload Items Excel') }}</h5>
+                    <h5 class="modal-title"><i class="bx bx-spreadsheet me-1 text-primary"></i> {{ __('Import items from Excel') }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
 
-                <form action="{{ route('product.import') }}" method="POST" enctype="multipart/form-data">
+                <form action="{{ route('product.import') }}" method="POST" enctype="multipart/form-data" onsubmit="showLoading()">
                     @csrf
-
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label for="select2Basic" class="form-label">{{ __('Company') }}</label>
-                            <select id="select2Basic" name="company_id" class="select2 form-select" data-allow-clear="true">
+                            <label for="importCompany" class="form-label">{{ __('Company') }}</label>
+                            <select id="importCompany" name="company_id" class="form-select" required>
                                 @foreach($companies as $company)
-                                    <option value="{{ $company->id }}" @if(\App\Support\CompanyPick::id() == $company->id) selected @endif>
-                                        {{ $company->company_name ?? '' }}
+                                    <option value="{{ $company->id }}" @selected(\App\Support\CompanyPick::id() == $company->id)>
+                                        {{ $company->company_name ?? '' }} ({{ $company->company_code }})
                                     </option>
                                 @endforeach
                             </select>
+                            <small class="text-muted">{{ __('The branch is taken from the company.') }}</small>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">{{ __('Select Excel File') }}</label>
-                            <input type="file" name="file" class="form-control" accept=".xlsx,.csv" required>
+
+                        <div class="border rounded-3 p-3 mb-3">
+                            <div class="fw-semibold mb-1"><span class="badge bg-primary rounded-pill me-1">1</span> {{ __('Download the Excel file') }}</div>
+                            <p class="small text-muted mb-2">{{ __("Drop-downs list this company's categories and units. Fill one item per row.") }}</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="#" class="btn btn-sm btn-outline-secondary js-template" data-with-items="0"><i class="bx bx-download me-1"></i> {{ __('Empty template') }}</a>
+                                <a href="#" class="btn btn-sm btn-outline-secondary js-template" data-with-items="1"><i class="bx bx-list-ul me-1"></i> {{ __('Template with current items') }}</a>
+                            </div>
+                            <p class="small text-muted mt-2 mb-0">{{ __('Use "with current items" to change many prices at once.') }}</p>
+                        </div>
+
+                        <div class="border rounded-3 p-3">
+                            <div class="fw-semibold mb-1"><span class="badge bg-primary rounded-pill me-1">2</span> {{ __('Upload the filled file') }}</div>
+                            <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv" required>
+                            <ul class="small text-muted mt-2 mb-0 ps-3">
+                                <li>{{ __('Same barcode (or same name without barcode) updates that item instead of adding it twice.') }}</li>
+                                <li>{{ __('Rows with a problem are skipped and listed; the other rows are still saved.') }}</li>
+                                <li>{{ __('Stock and cost are not imported here. Add stock through Stock.') }}</li>
+                            </ul>
                         </div>
                     </div>
 
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">
-                            {{ __('Cancel') }}
-                        </button>
-                        <button type="submit" class="btn btn-primary">
-                            {{ __('Upload') }}
-                        </button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-primary"><i class="bx bx-upload me-1"></i> {{ __('Upload') }}</button>
                     </div>
-
                 </form>
+                <script>
+                    // template links follow the chosen company
+                    document.querySelectorAll('.js-template').forEach(function (a) {
+                        a.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            var url = new URL(@json(route('product.downloadTemplate')));
+                            url.searchParams.set('company_id', document.getElementById('importCompany').value);
+                            url.searchParams.set('with_items', a.dataset.withItems);
+                            window.location.href = url.toString();
+                        });
+                    });
+                </script>
 
             </div>
         </div>

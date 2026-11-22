@@ -110,7 +110,7 @@
                         <a href="{{ route('batch.index') }}" class="btn btn-secondary">{{ __('Back') }}</a>
                     @else
                         <button type="submit" name="submitButton" class="btn btn-primary">{{ __('Next: add items') }}</button>
-                    <a href=\"{{ route('batch.index') }}" class="btn btn-outline-secondary ms-2 js-back-btn" onclick="showLoading()"><i class="bx bx-arrow-back"></i> {{ __('Back') }}</a>
+                    <a href="{{ route('batch.index') }}" class="btn btn-outline-secondary ms-2 js-back-btn" onclick="showLoading()"><i class="bx bx-arrow-back"></i> {{ __('Back') }}</a>
                     @endif
                 </div>
                 </form>
@@ -136,7 +136,7 @@
                                 @foreach($product as $prod)
                                     <option value="{{ $prod->id }}|">{{ $prod->product_name }} ({{ $prod->uom_dt->uom_name ?? 'unit' }})@if($prod->barcode) [{{ $prod->barcode }}]@endif</option>
                                     @foreach($prod->units as $unit)
-                                        <option value="{{ $prod->id }}|{{ $unit->id }}">{{ $prod->product_name }} — {{ $unit->name }} ({{ $unit->base_qty + 0 }} {{ $prod->uom_dt->label ?? 'units' }})@if($unit->barcode) [{{ $unit->barcode }}]@endif</option>
+                                        <option value="{{ $prod->id }}|{{ $unit->id }}">{{ $prod->product_name }} — {{ $unit->name }} ({{ $unit->base_qty + 0 }} {{ $prod->uom_dt->uom_unit ?? 'units' }})@if($unit->barcode) [{{ $unit->barcode }}]@endif</option>
                                     @endforeach
                                 @endforeach
                             </select>
@@ -273,7 +273,7 @@
                             <div class="row">
                                 <div class="col-6">
                                     <label class="col-form-label">{{ __('Original Quantity') }}</label>
-                                    <p><strong>{{ $batch_item->quantity + 0 }} {{ $batch_item->product->uom_dt->label ?? '' }}</strong></p>
+                                    <p><strong>{{ $batch_item->quantity + 0 }} {{ $batch_item->product->uom_dt->uom_unit ?? '' }}</strong></p>
                                 </div>
                                 <div class="col-6">
                                     <label class="col-form-label">{{ __('Balance') }}</label>
@@ -336,7 +336,7 @@
             <span>{{ money($row->total_cost) }}</span>
         </div>
         @if($row->entry_unit)
-            <div class="indent">= {{ $row->quantity + 0 }} {{ $row->product->uom_dt->label ?? 'units' }}</div>
+            <div class="indent">= {{ $row->quantity + 0 }} {{ $row->product->uom_dt->uom_unit ?? 'units' }}</div>
         @endif
     @endforeach
 

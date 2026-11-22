@@ -40,7 +40,7 @@
                             <td>{{ $row->product->product_name ?? '' }}</td>
                             <td>{{ $row->company->company_code ?? '' }}</td>
                             <td><a href="{{ route('batch.edit', $row->batch_id) }}">{{ $row->batch->batch_no ?? '' }}</a></td>
-                            <td>{{ $row->balance + 0 }} {{ $row->product->uom_dt->label ?? '' }}</td>
+                            <td>{{ $row->balance + 0 }} {{ $row->product->uom_dt->uom_unit ?? '' }}</td>
                             <td data-order="{{ $row->balance * $row->cost_per_unit }}">{{ money($row->balance * $row->cost_per_unit) }}</td>
                         </tr>
                     @endforeach

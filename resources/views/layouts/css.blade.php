@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rtl/core' . $themeSuffix . '.css') }}?v=3" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rtl/theme-default' . $themeSuffix . '.css') }}?v=3" />
 <link rel="stylesheet" href="{{ asset('assets/css/demo.css') }}" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
 
 <!-- Vendors CSS -->
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
@@ -34,6 +35,9 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/datatables-rowgroup-bs5/rowgroup.bootstrap5.css') }}" />
 <!-- Form Validation -->
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/@form-validation/umd/styles/index.min.css') }}" />
+
+<!-- FsMart look (after the theme and vendor styles) -->
+<link rel="stylesheet" href="{{ asset('assets/css/fsmart.css') }}?v={{ filemtime(public_path('assets/css/fsmart.css')) }}" />
 
 <!-- Page CSS -->
 <script>

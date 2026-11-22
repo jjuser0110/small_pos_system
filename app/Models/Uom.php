@@ -27,16 +27,6 @@ class Uom extends Model
         return $this->belongsTo(Branch::class)->withTrashed();
     }
 
-    /**
-     * The word shown after a quantity ("6 tin"). The short unit, unless it was typed
-     * as a number or left blank (then "6 1" makes no sense) - then the full name.
-     */
-    public function getLabelAttribute(): string
-    {
-        $unit = trim((string) $this->uom_unit);
-        return ($unit === '' || is_numeric($unit)) ? (string) $this->uom_name : $unit;
-    }
-
     /** Units a branch may use: its own, plus shared ones (no branch). */
     public function scopeForBranch($query, $branchId)
     {

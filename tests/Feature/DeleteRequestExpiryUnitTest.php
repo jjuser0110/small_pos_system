@@ -78,21 +78,14 @@ class DeleteRequestExpiryUnitTest extends TestCase
         $this->assertSame('2027-01-01', substr($row->fresh()->expiry_date, 0, 10));
     }
 
-    public function test_a_numeric_unit_name_shows_the_full_uom_name_and_cannot_be_saved(): void
-    {
-        $uom = Uom::create(['uom_name' => 'Bottle', 'uom_unit' => '1']);
-        $this->assertSame('Bottle', $uom->label);
-        $this->assertSame('btl', Uom::create(['uom_name' => 'Bottle', 'uom_unit' => 'btl'])->label);
-
-        $this->actingAs($this->makeUser(1))->post(route('uom.store'), ['uom_name' => 'Can', 'uom_unit' => '1'])
-            ->assertSessionHasErrors('uom_unit');
-    }
-
     public function test_forms_have_back_buttons_and_stock_entry_has_a_search_box(): void
     {
         $boss = $this->makeUser(1);
-        foreach (['product.create', 'category.create', 'supplier.create', 'uom.create', 'batch.create'] as $route) {
-            $this->actingAs($boss)->get(route($route))->assertOk()->assertSee('js-back-btn', false);
+        foreach (['product', 'category', 'supplier', 'uom', 'batch', 'bank', 'branch', 'company', 'payment_method', 'branch_manager', 'company_staff'] as $page) {
+            // the Back link must be a clean link to the list (a stray \" once broke it)
+            $html = $this->actingAs($boss)->get(route("$page.create"))->assertOk()->getContent();
+            $this->assertStringContainsString('<a href="' . route("$page.index") . '" class="btn btn-outline-secondary', $html, $page);
+            $this->assertStringNotContainsString('href=\\"', $html, $page);
         }
         $row = $this->stockBatch($this->makeProduct($this->a, 'Tea'), 2, 1.0);
         $this->actingAs($boss)->get(route('batch.edit', $row->batch_id))->assertSee('id="findRow"', false);

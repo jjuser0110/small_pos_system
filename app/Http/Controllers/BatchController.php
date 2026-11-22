@@ -258,11 +258,17 @@ class BatchController extends Controller
             return $this->batchItemReply($request, false, 'No item with that barcode in this company.');
         }
 
-        $row = BatchItem::where('batch_id', $batch->id)->where('product_id', $product->id)
-            ->where('entry_unit_id', $unit?->id)->first();
+        // each item is on a stock entry only once: adding it again goes to its row
+        $row = BatchItem::where('batch_id', $batch->id)->where('product_id', $product->id)->first();
+
+        if ($row && (int) $row->entry_unit_id !== (int) $unit?->id) {
+            // keyed in with another unit: change the quantity / unit on that row instead of a second row
+            return $this->batchItemReply($request, true,
+                $product->product_name . ' is already in this stock entry. Change its quantity there.', $row);
+        }
 
         if ($row) {
-            $this->saveEntryRow($row, $unit, (float) $row->entry_qty + 1, (float) $row->entry_cost);
+            $this->saveEntryRow($row, $unit, (float) ($row->entry_qty ?? $row->quantity) + 1, (float) ($row->entry_cost ?? $row->cost_per_unit));
         } else {
             // start from what this item cost last time (per entry unit)
             $lastCostPerBase = (float) BatchItem::where('product_id', $product->id)->where('cost_per_unit', '>', 0)
