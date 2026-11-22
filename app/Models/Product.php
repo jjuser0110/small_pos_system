@@ -91,6 +91,18 @@ class Product extends Model
      * weighted by what is left). With nothing left, the average of everything
      * ever received. Null when the item has no costed stock at all.
      */
+    public function deleteRequester()
+    {
+        return $this->belongsTo(User::class, 'delete_requested_by')->withTrashed();
+    }
+
+    /** Item delete requests waiting for this user (the superadmin) to decide. */
+    public static function pendingDeleteFor($user)
+    {
+        return self::query()->when((int) $user?->role_id !== 1, fn ($q) => $q->whereRaw('1 = 0'))
+            ->whereNotNull('delete_requested_at');
+    }
+
     public function averageCost(): ?float
     {
         $rows = BatchItem::where('product_id', $this->id)

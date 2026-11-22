@@ -3,6 +3,7 @@
     <!-- Content -->
 
     <div class="container-xxl flex-grow-1 container-p-y">
+        <a href="{{ route('product.index') }}" class="btn btn-outline-secondary float-end mt-3 js-back-btn" onclick="showLoading()"><i class="bx bx-arrow-back"></i> {{ __('Back') }}</a>
         <h4 class="py-3 breadcrumb-wrapper mb-4">
             <a class="text-muted fw-light" href="{{ route('product.index') }}">{{ __('Item List') }} /</a> {{ $product->product_name }}
         </h4>
@@ -27,17 +28,17 @@
                     </div>
                     <div class="col-md-4">
                         <div>{{ __('Base unit') }}: <b>{{ $product->uom_dt->uom_name ?? '-' }}</b></div>
-                        <div>{{ __('Price') }}: <b>{{ money($product->selling_price) }}</b> per {{ $product->uom_dt->uom_unit ?? 'unit' }}</div>
+                        <div>{{ __('Price') }}: <b>{{ money($product->selling_price) }}</b> per {{ $product->uom_dt->label ?? 'unit' }}</div>
                         <div class="mt-2">{{ __('Sell options') }}:</div>
                         @forelse($product->units as $unit)
-                            <div class="ms-2">· {{ $unit->name }} = {{ $unit->base_qty + 0 }} {{ $product->uom_dt->uom_unit ?? 'units' }} for {{ money($unit->price) }}@if($unit->barcode) <small class="text-muted">[{{ $unit->barcode }}]</small>@endif</div>
+                            <div class="ms-2">· {{ $unit->name }} = {{ $unit->base_qty + 0 }} {{ $product->uom_dt->label ?? 'units' }} for {{ money($unit->price) }}@if($unit->barcode) <small class="text-muted">[{{ $unit->barcode }}]</small>@endif</div>
                         @empty
                             <div class="ms-2 text-muted">{{ __('none') }}</div>
                         @endforelse
                     </div>
                     <div class="col-md-4">
                         <div class="fs-6">{{ __('Stock now') }}</div>
-                        <div class="fs-3 fw-semibold @if($product->stock_quantity < 0) text-danger @endif">{{ $product->stock_quantity + 0 }} <small class="fs-6">{{ $product->uom_dt->uom_unit ?? '' }}</small></div>
+                        <div class="fs-3 fw-semibold @if($product->stock_quantity < 0) text-danger @endif">{{ $product->stock_quantity + 0 }} <small class="fs-6">{{ $product->uom_dt->label ?? '' }}</small></div>
                         <div class="mt-2">{{ __('Stock value at cost') }}: <b>{{ money($remainingValue) }}</b></div>
                         @if($costedQty < $product->stock_quantity)
                             <small class="text-warning">{{ $product->stock_quantity - $costedQty + 0 }} have no cost recorded (initial stock / manual adjustment).</small>

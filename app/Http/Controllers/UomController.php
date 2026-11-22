@@ -69,8 +69,11 @@ class UomController extends Controller
         $user = Auth::user();
         $request->validate([
             'uom_name'  => 'required|string|max:100',
-            'uom_unit'  => 'required|string|max:50',
+            // a word like "tin" or "btl", shown after quantities ("6 tin") - not a number
+            'uom_unit'  => ['required', 'string', 'max:50', 'not_regex:/^\s*[\d.,]+\s*$/'],
             'branch_id' => 'nullable|exists:branches,id',
+        ], [
+            'uom_unit.not_regex' => 'UOM Unit is the short name shown after a quantity, like "tin" or "btl". It cannot be a number.',
         ]);
 
         return [

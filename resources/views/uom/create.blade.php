@@ -32,6 +32,7 @@
                     name="uom_unit" 
                     value="{{$uom->uom_unit??''}}"
                     required/>
+                    <small class="text-muted">{{ __('Short name shown after a quantity, e.g. tin, btl, pkt. Not a number.') }}</small>
                 </div>
                 @if($branches->count())
                 <div class="col-md-6">
@@ -47,6 +48,7 @@
                 <hr>
                 <div class="col-12">
                     <button type="submit" name="submitButton" class="btn btn-primary">{{ __('Submit') }}</button>
+                    <a href=\"{{ route('uom.index') }}" class="btn btn-outline-secondary ms-2 js-back-btn" onclick="showLoading()"><i class="bx bx-arrow-back"></i> {{ __('Back') }}</a>
                 </div>
                 </form>
             </div>

@@ -30,10 +30,13 @@
     }
 </style>
 <div class="container-xxl flex-grow-1 container-p-y">
-    <h4 class="py-3 breadcrumb-wrapper mb-4">
-        <a class="text-muted fw-light" href="{{route('batch.index')}}">{{ __('Stock') }} /</a>
-         @if (isset($batch)) {{ $batch->batch_no }} @else {{ __('Add Stock') }} @endif
-    </h4>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-3 mb-4">
+        <h4 class="breadcrumb-wrapper m-0">
+            <a class="text-muted fw-light" href="{{route('batch.index')}}">{{ __('Stock') }} /</a>
+             @if (isset($batch)) {{ $batch->batch_no }} @else {{ __('Add Stock') }} @endif
+        </h4>
+        <a href="{{ route('batch.index') }}" class="btn btn-outline-secondary js-back-btn" onclick="showLoading()"><i class="bx bx-arrow-back"></i> {{ __('Back') }}</a>
+    </div>
     <div class="row">
         <div class="col-12">
             <div class="card">
@@ -107,6 +110,7 @@
                         <a href="{{ route('batch.index') }}" class="btn btn-secondary">{{ __('Back') }}</a>
                     @else
                         <button type="submit" name="submitButton" class="btn btn-primary">{{ __('Next: add items') }}</button>
+                    <a href=\"{{ route('batch.index') }}" class="btn btn-outline-secondary ms-2 js-back-btn" onclick="showLoading()"><i class="bx bx-arrow-back"></i> {{ __('Back') }}</a>
                     @endif
                 </div>
                 </form>
@@ -132,7 +136,7 @@
                                 @foreach($product as $prod)
                                     <option value="{{ $prod->id }}|">{{ $prod->product_name }} ({{ $prod->uom_dt->uom_name ?? 'unit' }})@if($prod->barcode) [{{ $prod->barcode }}]@endif</option>
                                     @foreach($prod->units as $unit)
-                                        <option value="{{ $prod->id }}|{{ $unit->id }}">{{ $prod->product_name }} — {{ $unit->name }} ({{ $unit->base_qty + 0 }} {{ $prod->uom_dt->uom_unit ?? 'units' }})@if($unit->barcode) [{{ $unit->barcode }}]@endif</option>
+                                        <option value="{{ $prod->id }}|{{ $unit->id }}">{{ $prod->product_name }} — {{ $unit->name }} ({{ $unit->base_qty + 0 }} {{ $prod->uom_dt->label ?? 'units' }})@if($unit->barcode) [{{ $unit->barcode }}]@endif</option>
                                     @endforeach
                                 @endforeach
                             </select>
@@ -145,6 +149,18 @@
                     </div>
                     @endif
 
+                    @if(isset($batch))
+                    <div class="row g-2 align-items-center mb-2">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bx bx-search"></i></span>
+                                <input type="search" id="findRow" class="form-control" autocomplete="off"
+                                       placeholder="{{ __('Find in this list: barcode or item name') }}">
+                            </div>
+                        </div>
+                        <div class="col-md-7"><small class="text-muted" id="findCount"></small></div>
+                    </div>
+                    @endif
                     <div class="card-datatable text-nowrap stock-table-wrap">
                         <table class="table table-bordered" id="mytable">
                             <thead>
@@ -178,6 +194,34 @@
                                 </tr>
                             </tfoot>
                         </table>
+                        @if(isset($batch))
+                        <script>
+                        // find rows in this stock entry by barcode or item name (only hides rows, changes nothing)
+                        (function () {
+                            const box = document.getElementById('findRow');
+                            const tbody = document.querySelector('#mytable tbody');
+                            const count = document.getElementById('findCount');
+                            const shownText = @json(__('Showing :shown of :total item(s)'));
+                            function apply() {
+                                const q = box.value.trim().toLowerCase();
+                                const rows = tbody.querySelectorAll('tr[data-id]');
+                                let shown = 0;
+                                rows.forEach(tr => {
+                                    const text = ((tr.querySelector('[data-label="Barcode"]') || {}).textContent || '') + ' ' +
+                                                 ((tr.querySelector('[data-label="Item"]') || {}).textContent || '');
+                                    const hit = !q || text.toLowerCase().includes(q);
+                                    tr.style.display = hit ? '' : 'none';
+                                    if (hit) shown++;
+                                });
+                                count.textContent = q ? shownText.replace(':shown', shown).replace(':total', rows.length) : '';
+                            }
+                            box.addEventListener('input', apply);
+                            box.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+                            // rows added or removed while a search is typed follow the same filter
+                            new MutationObserver(() => { if (box.value.trim()) apply(); }).observe(tbody, { childList: true });
+                        })();
+                        </script>
+                        @endif
                     </div>
                 </div>
                 @endif
@@ -229,7 +273,7 @@
                             <div class="row">
                                 <div class="col-6">
                                     <label class="col-form-label">{{ __('Original Quantity') }}</label>
-                                    <p><strong>{{ $batch_item->quantity + 0 }} {{ $batch_item->product->uom_dt->uom_unit ?? '' }}</strong></p>
+                                    <p><strong>{{ $batch_item->quantity + 0 }} {{ $batch_item->product->uom_dt->label ?? '' }}</strong></p>
                                 </div>
                                 <div class="col-6">
                                     <label class="col-form-label">{{ __('Balance') }}</label>
@@ -292,7 +336,7 @@
             <span>{{ money($row->total_cost) }}</span>
         </div>
         @if($row->entry_unit)
-            <div class="indent">= {{ $row->quantity + 0 }} {{ $row->product->uom_dt->uom_unit ?? 'units' }}</div>
+            <div class="indent">= {{ $row->quantity + 0 }} {{ $row->product->uom_dt->label ?? 'units' }}</div>
         @endif
     @endforeach
 

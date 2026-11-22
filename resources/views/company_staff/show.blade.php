@@ -3,6 +3,7 @@
 @section('content')
 @php $fmt = fn ($m) => \App\Http\Controllers\StaffAttendanceController::formatMinutes($m); @endphp
 <div class="container-xxl flex-grow-1 container-p-y">
+    <a href="{{ route('company_staff.index') }}" class="btn btn-outline-secondary float-end mt-3 js-back-btn" onclick="showLoading()"><i class="bx bx-arrow-back"></i> {{ __('Back') }}</a>
     <h4 class="py-3 breadcrumb-wrapper mb-4">
         <a class="text-muted fw-light" href="{{ route('company_staff.index') }}">{{ __('Staff') }} /</a> {{ $staff->name }}
     </h4>

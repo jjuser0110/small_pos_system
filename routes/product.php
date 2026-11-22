@@ -15,3 +15,9 @@ Route::prefix('/product')->as('product.')->middleware(['auth', 'role:1,2,3'])->g
     Route::get('/new-barcode', 'ProductController@newBarcode')->name('newBarcode');
     Route::post('/import', 'ProductController@import')->name('import');
 });
+
+// delete requests from branch managers / admins: only the superadmin decides
+Route::prefix('/product')->as('product.')->middleware(['auth', 'role:1'])->group(function() {
+    Route::post('/approve-delete/{product}', 'ProductController@approveDelete')->name('approveDelete');
+    Route::post('/reject-delete/{product}', 'ProductController@rejectDelete')->name('rejectDelete');
+});

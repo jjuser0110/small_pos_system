@@ -114,7 +114,7 @@ class RecordScopeTest extends TestCase
 
         $this->expect403(fn () => $c->edit($product));
         $this->expect403(fn () => $c->update(Request::create('/', 'POST'), $product));
-        $this->expect403(fn () => $c->destroy($product));
+        $this->expect403(fn () => $c->destroy(Request::create("/", "GET"), $product));
         $this->expect403(fn () => $c->viewlog($product));
     }
 

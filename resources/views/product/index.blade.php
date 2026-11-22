@@ -67,7 +67,7 @@
                             <td>{{$row->category->category_name??""}}</td>
                             <td>{{$row->barcode??""}}</td>
                             <td data-order="{{ $row->selling_price }}">{{ money($row->selling_price) }}</td>
-                            <td>{{$row->uom_dt->uom_unit??""}}</td>
+                            <td>{{$row->uom_dt->label??""}}</td>
                             <td @if($row->stock_quantity < 0) style="color:red" @endif>{{ $row->stock_quantity + 0 }}</td>
                             <td>
                                 @foreach($row->units as $unit)
@@ -87,7 +87,28 @@
                                 @endif
                                 <a href="{{ route('product.viewlog',$row) }}" onclick="showLoading()"><i class="fa-solid fa-eye"></i></a>
                                 <a href="{{ route('product.edit',$row) }}" onclick="showLoading()"><i class="fa-solid fa-pen-to-square"></i></a>
-                                <a style="color:red;cursor:pointer" onclick="if(confirm('Are you sure you want to delete?')){showLoading();window.location.href='{{ route('product.destroy',$row) }}'}"><i class="fa-solid fa-trash"></i></a>
+                                @if($row->delete_requested_at)
+                                    {{-- delete requested: only the superadmin decides --}}
+                                    <div class="mt-1">
+                                        <span class="badge bg-label-danger" title="{{ $row->delete_reason }}">{{ __('Delete requested') }}</span>
+                                        <div class="small text-muted">{{ $row->deleteRequester->name ?? '' }} · {{ \Carbon\Carbon::parse($row->delete_requested_at)->format('d M H:i') }}</div>
+                                        @if($row->delete_reason)<div class="small">{{ $row->delete_reason }}</div>@endif
+                                        @if(Auth::user()->role_id == 1)
+                                            <form method="post" action="{{ route('product.approveDelete', $row) }}" class="d-inline" onsubmit="return confirm(@json(__('Delete this item for good?')))">
+                                                @csrf
+                                                <button type="submit" class="btn btn-xs btn-sm btn-danger py-0 px-2">{{ __('Approve delete') }}</button>
+                                            </form>
+                                            <form method="post" action="{{ route('product.rejectDelete', $row) }}" class="d-inline">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary py-0 px-2">{{ __('Reject') }}</button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                @elseif(Auth::user()->role_id == 1)
+                                    <a style="color:red;cursor:pointer" title="{{ __('Delete') }}" onclick="if(confirm(@json(__('Are you sure you want to delete?')))){showLoading();window.location.href='{{ route('product.destroy',$row) }}'}"><i class="fa-solid fa-trash"></i></a>
+                                @else
+                                    <a style="color:red;cursor:pointer" title="{{ __('Request delete') }}" onclick="var r = prompt(@json(__('Ask the superadmin to delete this item. Reason (optional):'))); if (r !== null) { showLoading(); window.location.href='{{ route('product.destroy',$row) }}?reason=' + encodeURIComponent(r); }"><i class="fa-solid fa-trash"></i></a>
+                                @endif
                             </td>
                         </tr>
                         @endforeach

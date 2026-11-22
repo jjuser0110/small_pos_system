@@ -23,7 +23,11 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with(['category', 'company', 'branch', 'uom_dt', 'units']);
+        $query = Product::with(['category', 'company', 'branch', 'uom_dt', 'units', 'deleteRequester']);
+        // "pending" = items with a delete request waiting for the superadmin
+        if ($request->query('status') === 'pending') {
+            $query->whereNotNull('delete_requested_at');
+        }
         if (Auth::user()->role_id == 3) {
             // branch manager: own branch only
             $query->where('branch_id', Auth::user()->branch_id);
@@ -167,12 +171,63 @@ class ProductController extends Controller
         return redirect()->route('product.index')->withSuccess('Data updated');
     }
 
-    public function destroy(Product $product)
+    /**
+     * Delete an item. The superadmin deletes straight away; a branch manager or admin
+     * only sends a delete request, which the superadmin approves or rejects.
+     */
+    public function destroy(Request $request, Product $product)
     {
         $this->authorizeRecord($product);
 
-        if($product->stock_logs()->count()>0){
-            return redirect()->route('product.index')->withErrors('Product has related items. You can not delete this.');
+        if ($problem = $this->deleteBlocker($product)) {
+            return redirect()->route('product.index')->withErrors($problem);
+        }
+
+        if (Auth::user()->role_id != 1) {
+            if ($product->delete_requested_at) {
+                return redirect()->route('product.index')->withErrors('A delete request for this item is already waiting for the superadmin.');
+            }
+            $product->forceFill([
+                'delete_requested_by' => Auth::id(),
+                'delete_requested_at' => now(),
+                'delete_reason'       => mb_substr(trim((string) $request->query('reason')), 0, 255) ?: null,
+            ])->save();
+            return redirect()->route('product.index')
+                ->withSuccess('Delete request sent. The item is deleted only after the superadmin approves.');
+        }
+
+        $this->deleteNow($product);
+        return redirect()->route('product.index')->withSuccess('Data deleted');
+    }
+
+    /** Superadmin: approve a delete request (the item is deleted). */
+    public function approveDelete(Product $product)
+    {
+        if (!$product->delete_requested_at) {
+            return back()->withErrors('This delete request was already handled.');
+        }
+        if ($problem = $this->deleteBlocker($product)) {
+            return back()->withErrors($problem);
+        }
+        $this->deleteNow($product);
+        return back()->withSuccess('Delete approved. Item deleted.');
+    }
+
+    /** Superadmin: reject a delete request (the item stays). */
+    public function rejectDelete(Product $product)
+    {
+        if (!$product->delete_requested_at) {
+            return back()->withErrors('This delete request was already handled.');
+        }
+        $product->forceFill(['delete_requested_by' => null, 'delete_requested_at' => null, 'delete_reason' => null])->save();
+        return back()->withSuccess('Delete request rejected. The item stays.');
+    }
+
+    /** Why this item cannot be deleted, or null when it can. */
+    private function deleteBlocker(Product $product): ?string
+    {
+        if ($product->stock_logs()->count() > 0) {
+            return 'Product has related items. You can not delete this.';
         }
         // still on a stock entry (even an open one), a sale, or a transfer: deleting would break those pages
         $inUse = \App\Models\BatchItem::where('product_id', $product->id)->exists()
@@ -180,15 +235,16 @@ class ProductController extends Controller
             || \App\Models\StockTransferItem::where(fn ($q) => $q->where('from_product_id', $product->id)->orWhere('to_product_id', $product->id))
                 ->whereHas('transfer', fn ($q) => $q->whereIn('status', [\App\Models\StockTransfer::PENDING_SENDER, \App\Models\StockTransfer::PENDING_RECEIVER]))
                 ->exists();
-        if ($inUse) {
-            return redirect()->route('product.index')
-                ->withErrors('This item is on a stock entry, a sale or a waiting transfer. Remove it there first, or set it inactive instead.');
-        }
+        return $inUse
+            ? 'This item is on a stock entry, a sale or a waiting transfer. Remove it there first, or set it inactive instead.'
+            : null;
+    }
+
+    private function deleteNow(Product $product): void
+    {
         $product->delete();
         // nobody can sell it any more: take it out of every cart
         \App\Models\Cart::where('product_id', $product->id)->delete();
-
-        return redirect()->route('product.index')->withSuccess('Data deleted');
     }
 
     public function viewlog(Product $product)

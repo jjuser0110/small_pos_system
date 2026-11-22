@@ -29,6 +29,7 @@ class NotificationController extends Controller
             ['refunds',  \App\Models\Refund::pendingFor($user)->count(),      'refund',  'to approve', 'refund.index'],
             ['damages',  \App\Models\Damage::pendingFor($user)->count(),      'damage report', 'to approve', 'damage.index'],
             ['advances', \App\Models\StaffBorrow::pendingFor($user)->count(), 'advance request', 'to approve', 'staff_borrow.index'],
+            ['item_deletes', \App\Models\Product::pendingDeleteFor($user)->count(), 'item delete request', 'to approve', 'product.index'],
         ];
         foreach ($more as [$key, $count, $noun, $what, $route]) {
             if ($count > 0) {

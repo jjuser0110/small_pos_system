@@ -315,6 +315,10 @@ class BatchController extends Controller
     public function updateExpiry(Request $request, BatchItem $batch_item)
     {
         $this->authorizeRecord($batch_item);
+        // a completed entry's expiry date: superadmin only (open entries set it while entering the row)
+        if (Auth::user()->role_id != 1) {
+            abort(403, 'Only the superadmin can change the expiry date of a completed stock entry.');
+        }
         $request->validate(['expiry_date' => 'nullable|date']);
         $batch_item->update(['expiry_date' => $request->expiry_date ?: null]);
 

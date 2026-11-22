@@ -27,6 +27,7 @@ $currentRoute = request()->route()->getName();
             $refundPending   = \App\Models\Refund::pendingFor(auth()->user())->count();
             $damagePending   = \App\Models\Damage::pendingFor(auth()->user())->count();
             $transferPending = \App\Models\StockTransfer::pendingFor(auth()->user())->count();
+            $itemDeletePending = \App\Models\Product::pendingDeleteFor(auth()->user())->count();
         @endphp
         <li class="menu-item {{ Str::contains($currentRoute, 'home') ? 'active' : ''}}">
             <a href="{{ route('home') }}" class="menu-link">
@@ -141,6 +142,9 @@ $currentRoute = request()->route()->getName();
             <a href="{{ route('product.index') }}" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-spreadsheet"></i>
                 <div>{{ __('Item List') }}</div>
+                @if($itemDeletePending > 0)
+                    <span class="badge bg-danger rounded-pill ms-auto" title="{{ __('Item delete requests') }}">{{ $itemDeletePending }}</span>
+                @endif
             </a>
         </li>
         <li class="menu-item {{ Str::contains($currentRoute, 'category.') ? 'active' : ''}}">

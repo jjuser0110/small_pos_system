@@ -30,6 +30,14 @@
 <!-- <script src="{{ asset('assets/js/dashboards-analytics.js') }}"></script> -->
 <!-- <script src="{{ asset('assets/js/tables-datatables-basic.js') }}"></script> -->
 
+<script>
+  // Every table remembers its page, search, sort and rows per page while this browser tab is open,
+  // so after Edit -> Save (or Back) the list opens on the same page instead of page 1.
+  if (window.jQuery && jQuery.fn.dataTable) {
+    jQuery.extend(true, jQuery.fn.dataTable.defaults, { stateSave: true, stateDuration: -1 });
+  }
+</script>
+
 @yield('page-js')
 
 @yield('scripts')

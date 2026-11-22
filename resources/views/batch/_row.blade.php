@@ -1,6 +1,6 @@
 {{-- One row of a stock entry. Used by the page and returned on its own when a row is added (no page reload).
      data-label gives each cell its name when the table turns into cards on a phone. --}}
-@php $baseUnit = $row->product->uom_dt->uom_unit ?? 'units'; @endphp
+@php $baseUnit = $row->product->uom_dt->label ?? 'units'; @endphp
 <tr data-id="{{ $row->id }}" data-url="{{ route('batch.updateOpenItem', $row) }}">
     <td class="js-no" data-label="No">{{ $index + 1 }}</td>
     <td data-label="Barcode">{{ $row->product->barcode ?? '' }}</td>
@@ -26,8 +26,12 @@
         <td data-label="Total cost" class="text-center">{{ money($row->total_cost) }}</td>
         <td data-label="In base units" class="text-center">{{ $row->quantity + 0 }} {{ $baseUnit }} @ {{ money($row->cost_per_unit) }}</td>
         <td data-label="Expiry date">
-            {{-- the expiry date can still be fixed after the entry is completed; it does not change stock --}}
-            <input type="date" class="form-control js-expiry-done" data-url="{{ route('batch.updateExpiry', $row) }}" value="{{ $row->expiry_date ? \Carbon\Carbon::parse($row->expiry_date)->format('Y-m-d') : '' }}">
+            {{-- after the entry is completed only the superadmin may fix the expiry date (it does not change stock) --}}
+            @if(auth()->user()->role_id == 1)
+                <input type="date" class="form-control js-expiry-done" data-url="{{ route('batch.updateExpiry', $row) }}" value="{{ $row->expiry_date ? \Carbon\Carbon::parse($row->expiry_date)->format('Y-m-d') : '' }}">
+            @else
+                {{ $row->expiry_date ? \Carbon\Carbon::parse($row->expiry_date)->format('d M Y') : '—' }}
+            @endif
         </td>
     @endif
     <td data-label="Balance" class="text-center">{{ $row->balance + 0 }}</td>
