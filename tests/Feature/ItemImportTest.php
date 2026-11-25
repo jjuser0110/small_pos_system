@@ -97,6 +97,35 @@ class ItemImportTest extends TestCase
         $this->assertSame('Tiger Beer Can', $tiger->fresh()->product_name);
     }
 
+    /** The real downloaded template (Items + How to use + hidden lists) uploaded straight back. */
+    public function test_downloaded_template_round_trip_only_reads_the_items_sheet(): void
+    {
+        $boss = $this->makeUser(1);
+        Category::create(['category_name' => 'Drinks', 'company_id' => $this->a->id, 'branch_id' => $this->a->branch_id]);
+        Category::create(['category_name' => 'Snacks', 'company_id' => $this->a->id, 'branch_id' => $this->a->branch_id]);
+        $this->makeProduct($this->a, 'Old Cola', 2.5);
+
+        $res = $this->actingAs($boss)->get(route('product.downloadTemplate', ['company_id' => $this->a->id, 'with_items' => 1]))->assertOk();
+        $path = tempnam(sys_get_temp_dir(), 'tpl') . '.xlsx';
+        file_put_contents($path, $res->streamedContent());
+
+        // change a price and add a new item in the downloaded file, like a user would
+        $book = IOFactory::load($path);
+        $items = $book->getSheetByName('Items');
+        $items->setCellValue('E2', 3.2);
+        $items->fromArray(['Snacks', 'Mamee', null, 'Bottle', 1.2, 'Active'], null, 'A3');
+        IOFactory::createWriter($book, 'Xlsx')->save($path);
+
+        $this->actingAs($boss)->post(route('product.import'), [
+            'company_id' => $this->a->id, 'file' => new UploadedFile($path, 'items.xlsx', null, null, true),
+        ])->assertSessionHas('success', fn ($m) => str_contains($m, '1 added, 1 updated, 0 skipped'))
+          ->assertSessionHasNoErrors();
+
+        $this->assertSame(['Mamee', 'Old Cola'], Product::where('company_id', $this->a->id)->orderBy('product_name')->pluck('product_name')->all(),
+            'no items made from the "How to use" example or the hidden lists');
+        $this->assertEquals(3.2, Product::where('product_name', 'Old Cola')->value('selling_price'));
+    }
+
     public function test_branch_manager_cannot_import_into_another_branch(): void
     {
         $far = $this->makeCompany($this->makeBranch('Far'), 'F');

@@ -11,13 +11,14 @@ use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
 /**
  * Item import for one company. Each row adds an item, or updates the existing one with
  * the same barcode (or the same name when the row has no barcode) - importing the same
  * file twice never makes duplicates. Bad rows are skipped and reported, good rows still go in.
  */
-class ProductImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
+class ProductImport implements ToCollection, WithHeadingRow, SkipsEmptyRows, WithMultipleSheets
 {
     public int $created = 0;
     public int $updated = 0;
@@ -26,6 +27,15 @@ class ProductImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
 
     public function __construct(private Company $company)
     {
+    }
+
+    /**
+     * Only the first sheet ("Items") holds items. The template's "How to use" sheet
+     * and its hidden drop-down lists must never be read as rows.
+     */
+    public function sheets(): array
+    {
+        return [0 => $this];
     }
 
     public function collection(Collection $rows)
