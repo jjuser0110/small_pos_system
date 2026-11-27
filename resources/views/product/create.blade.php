@@ -77,12 +77,14 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label" for="initial">{{ __('Initial Quantity (base units)') }}</label>
-                        <input
-                        type="number"
-                        class="form-control"
-                        min="0"
-                        name="initial"
-                        value="{{$product->initial??0}}"/>
+                        @if(isset($product))
+                            {{-- set once when the item was created; stock now only moves through stock in, sales, refunds, damage or Stock Adjustment --}}
+                            <input type="number" class="form-control bg-light" id="initial" value="{{ $product->initial + 0 }}" readonly tabindex="-1">
+                            <small class="text-muted">{{ __('Only set when the item is created. To change stock use Stock (stock in), or ask the superadmin for a Stock Adjustment.') }}</small>
+                        @else
+                            <input type="number" class="form-control" min="0" step="any" id="initial" name="initial" value="0"/>
+                            <small class="text-muted">{{ __('Stock you already have now. It cannot be changed after saving.') }}</small>
+                        @endif
                     </div>
                     <div class="col-12">
                         <div class="row g-3">

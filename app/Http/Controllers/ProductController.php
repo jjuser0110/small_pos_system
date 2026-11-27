@@ -136,34 +136,9 @@ class ProductController extends Controller
             'branch_id'   => $category->branch_id,
             'company_id'  => $category->company_id,
         ]);
-        if ($request->has('initial')) {
-            $data['initial'] = $request->initial ?? 0;
-        }
-
-        $adjustment = $request->has('initial') ? ($request->initial - $product->initial) : 0;
-        if ($adjustment <> 0) {
-            $type = $adjustment > 0 ? 'adjust_in' : 'adjust_out';
-            $stockChange = abs($adjustment);
-
-            $newStock = $type === 'adjust_in'
-                    ? $product->stock_quantity + $stockChange
-                    : $product->stock_quantity - $stockChange;
-
-            $product->stockLogs()->create([
-                'branch_id'     => $product->branch_id,
-                'company_id'    => $product->company_id,
-                'category_id'   => $product->category_id,
-                'product_id'    => $product->id,
-                'type'          => $type,
-                'description'   => 'Adjust Initial',
-                'before_stock'  => $product->stock_quantity,
-                'quantity'      => $stockChange,
-                'after_stock'   => $newStock,
-            ]);
-
-            // stock only changes through this logged adjustment
-            $data['stock_quantity'] = $newStock;
-        }
+        // Initial Quantity is set once, when the item is created. After that stock only changes
+        // through stock in, sales, refunds, damage, transfers, or the superadmin's Stock Adjustment.
+        unset($data['initial'], $data['stock_quantity']);
 
         $product->update($data);
         $this->saveUnits($product, $request->input('units', []));
@@ -310,6 +285,7 @@ class ProductController extends Controller
         $request->validate([
             'product_name'     => 'required|string|max:255',
             'selling_price'    => 'required|numeric|min:0',
+            'initial'          => 'nullable|numeric|min:0|max:99999999',
             'margin'           => 'nullable|numeric|min:-100|max:100000',
             'units'            => 'nullable|array',
             'units.*.name'     => 'required|string|max:100',
