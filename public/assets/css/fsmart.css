@@ -393,3 +393,18 @@ div.dataTables_wrapper div.dataTables_length select { border-radius: 8px !import
 /* rows with gutters pull up into the card title; keep a little air */
 .card-body > form > .row[class*="g-"]:first-child,
 .card-body > .row[class*="g-"]:first-child { margin-top: 0; }
+
+/* login: "Welcome to <domain>" - the domain is highlighted so staff see which shop they are signing in to */
+.fs-welcome-title { line-height: 1.35; overflow-wrap: anywhere; }
+.fs-site {
+  display: inline-block;
+  margin-top: .15rem;
+  padding: .1rem .6rem;
+  border-radius: 10px;
+  background: var(--fs-green-soft);
+  color: var(--fs-green-dark);
+  border: 2px solid var(--fs-green);
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+html.dark-style .fs-site { color: #4ade80; }

@@ -85,7 +85,10 @@
         </div>
 
         <div class="fs-auth-form">
-          <h2>{{ __('Welcome back') }} 👋</h2>
+          {{-- the address this login page was opened on, e.g. "Welcome to mixo.my" (www. left out) --}}
+          @php $site = preg_replace('/^www\./i', '', request()->getHost()); @endphp
+          {{-- the domain is escaped; only the highlight span is HTML --}}
+          <h2 class="fs-welcome-title">{!! __('Welcome to :site', ['site' => '<span class="fs-site">' . e($site) . '</span>']) !!} 👋</h2>
           <p class="subtitle">{{ __('Sign in to your account to continue.') }}</p>
 
           @if ($errors->any())

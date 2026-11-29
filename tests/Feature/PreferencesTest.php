@@ -48,6 +48,13 @@ class PreferencesTest extends TestCase
         $this->get(route('login'))->assertSee('登录')->assertSee('core-dark.css', false);
     }
 
+    public function test_login_page_welcomes_with_the_domain_it_was_opened_on(): void
+    {
+        $this->get('http://mixo.my/login')->assertOk()->assertSee('<span class="fs-site">mixo.my</span>', false);
+        $this->get('http://www.ot.business/login')->assertOk()
+            ->assertSee('<span class="fs-site">ot.business</span>', false)->assertDontSee('<span class="fs-site">www.', false);
+    }
+
     public function test_unknown_values_are_refused(): void
     {
         $boss = $this->makeUser(1);
