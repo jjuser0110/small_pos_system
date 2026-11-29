@@ -22,6 +22,7 @@ class ShiftClosing extends Model
         'total_order_amount',
         'refund_amount',
         'advance_amount',
+        'expense_amount',
         'first_sale_time',
         'closing_time',
     ];
@@ -41,10 +42,11 @@ class ShiftClosing extends Model
         return $this->hasMany(Order::class, 'shift_closing_id');
     }
 
-    /** Sales minus approved refunds and advances: the cash the shift should hand over. */
+    /** Sales minus approved refunds, advances and expenses: the cash the shift should hand over. */
     public function netAmount(): float
     {
-        return round((float) $this->total_order_amount - (float) $this->refund_amount - (float) $this->advance_amount, 2);
+        return round((float) $this->total_order_amount - (float) $this->refund_amount
+            - (float) $this->advance_amount - (float) $this->expense_amount, 2);
     }
 
     public function details()

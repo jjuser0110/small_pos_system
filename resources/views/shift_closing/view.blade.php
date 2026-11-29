@@ -14,6 +14,7 @@
             ['Sales', $shift_closing->total_order_amount, true],
             ['Refunds', $shift_closing->refund_amount, true],
             ['Advances', $shift_closing->advance_amount, true],
+            ['Expenses', $shift_closing->expense_amount, true],
             ['Net', $shift_closing->netAmount(), true],
         ] as [$label, $value, $money])
         <div class="col-6 col-md-2 mb-3">

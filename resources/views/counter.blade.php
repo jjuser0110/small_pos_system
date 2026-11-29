@@ -310,9 +310,10 @@ h1 { color: #16a34a; margin-bottom: 15px; font-size: 18px; }
 
             <a style="color:red;cursor:pointer" onclick="if(confirm('Are you sure you want to empty shopping cart?')){window.location.href='{{ route('empty_cart') }}'}">{{ __('Empty Cart') }}</a>
             <button class="checkout-btn" onclick="checkout()">{{ __('Checkout') }}</button>
-            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">
                 <button class="side-btn" onclick="window.location.href='{{ route('refund.create') }}'">{{ __('Refund') }}</button>
                 <button class="side-btn" onclick="window.location.href='{{ route('staff_borrow.index') }}'">{{ __('Advance') }}</button>
+                <button class="side-btn" onclick="window.location.href='{{ route('expense.index') }}'">{{ __('Expenses') }}</button>
             </div>
             <button class="home-btn" onclick="window.location.href='{{ route('home') }}'">{{ __('Home') }}</button>
         </div>

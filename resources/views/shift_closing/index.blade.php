@@ -47,9 +47,10 @@
         @foreach([
             ['Orders', $totals['orders'], false], ['Items Sold', $totals['items'], false],
             ['Sales', $totals['sales'], true], ['Refunds', $totals['refunds'], true],
-            ['Advances', $totals['advances'], true], ['Net', $totals['net'], true],
+            ['Advances', $totals['advances'], true], ['Expenses', $totals['expenses'], true],
+            ['Net', $totals['net'], true],
         ] as [$label, $value, $money])
-        <div class="col-6 col-md-2 mb-3">
+        <div class="col-6 col-md-3 col-xl mb-3">
             <div class="card h-100"><div class="card-body p-3">
                 <small class="text-muted">{{ $label }}</small>
                 <div class="fs-5 fw-semibold">{{ $money ? money($value) : $value + 0 }}</div>
@@ -64,7 +65,7 @@
                 <thead>
                     <tr>
                         <th>{{ __('Date') }}</th><th>{{ __('Shift') }}</th><th>{{ __('Staff') }}</th><th>{{ __('Company') }}</th>
-                        <th>{{ __('Orders') }}</th><th>{{ __('Items') }}</th><th>{{ __('Sales') }}</th><th>{{ __('Refunds') }}</th><th>{{ __('Advances') }}</th><th>{{ __('Net') }}</th>
+                        <th>{{ __('Orders') }}</th><th>{{ __('Items') }}</th><th>{{ __('Sales') }}</th><th>{{ __('Refunds') }}</th><th>{{ __('Advances') }}</th><th>{{ __('Expenses') }}</th><th>{{ __('Net') }}</th>
                         @foreach($totals['methods']->keys() as $m)<th>{{ $m }}</th>@endforeach
                         <th>{{ __('Closed') }}</th><th></th>
                     </tr>
@@ -81,6 +82,7 @@
                         <td data-order="{{ $row->total_order_amount }}">{{ money($row->total_order_amount) }}</td>
                         <td>{{ money($row->refund_amount) }}</td>
                         <td>{{ money($row->advance_amount) }}</td>
+                        <td>{{ money($row->expense_amount) }}</td>
                         <td><b>{{ money($row->netAmount()) }}</b></td>
                         @foreach($totals['methods']->keys() as $m)
                             <td>{{ money($row->items->where('payment_method', $m)->sum('amount')) }}</td>

@@ -113,6 +113,7 @@ class ShiftClosingController extends Controller
             'sales'    => $shifts->sum('total_order_amount'),
             'refunds'  => $shifts->sum('refund_amount'),
             'advances' => $shifts->sum('advance_amount'),
+            'expenses' => $shifts->sum('expense_amount'),
             'net'      => $shifts->sum(fn ($s) => $s->netAmount()),
             'methods'  => $methods,
         ];

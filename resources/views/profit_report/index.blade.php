@@ -68,10 +68,11 @@
             ['Capital (cost of goods)', money($overall->cost), 'what the sold stock cost'],
             ['Gross Profit', money($overall->gross), 'margin ' . $pct($overall->margin)],
             ['Damage', money($overall->damage), 'cost of approved damage'],
-            ['Net Profit', money($overall->net), 'gross profit - damage'],
+            ['Expenses', money($overall->expenses), 'approved counter expenses'],
+            ['Net Profit', money($overall->net), 'gross profit - damage - expenses'],
             ['Advances paid', money($overall->advances), 'cash to staff'],
         ] as [$label, $value, $hint])
-        <div class="col-6 col-md-2 mb-3">
+        <div class="col-6 col-md-3 col-xl mb-3">
             <div class="card h-100"><div class="card-body p-3">
                 <small class="text-muted">{{ $label }}</small>
                 <div class="fs-5 fw-semibold">{{ $value }}</div>
@@ -125,7 +126,7 @@
                         <th class="num">{{ __('Shifts') }}</th><th class="num">{{ __('Orders') }}</th>
                         <th class="num">{{ __('Sales') }}</th><th class="num">{{ __('Refunds') }}</th><th class="num">{{ __('Net Sales') }}</th>
                         <th class="num">{{ __('Capital') }}</th><th class="num">{{ __('Gross Profit') }}</th><th class="num">{{ __('Margin') }}</th>
-                        <th class="num">{{ __('Damage') }}</th><th class="num">{{ __('Net Profit') }}</th><th class="num">{{ __('Advances') }}</th>
+                        <th class="num">{{ __('Damage') }}</th><th class="num">{{ __('Expenses') }}</th><th class="num">{{ __('Net Profit') }}</th><th class="num">{{ __('Advances') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -141,6 +142,7 @@
                                 <td class="num {{ $cls($r->gross) }}">{{ money($r->gross) }}</td>
                                 <td class="num">{{ $pct($r->net_sales > 0 ? round($r->gross / $r->net_sales * 100, 1) : null) }}</td>
                                 <td class="num">-</td>
+                                <td class="num">{{ money($r->expenses) }}</td>
                                 <td class="num">-</td>
                                 <td class="num">{{ money($r->advances) }}</td>
                             </tr>
@@ -152,6 +154,7 @@
                                 <td class="num">{{ money($c->net_sales) }}</td><td class="num">{{ money($c->cost) }}</td>
                                 <td class="num {{ $cls($c->gross) }}">{{ money($c->gross) }}</td><td class="num">{{ $pct($c->margin) }}</td>
                                 <td class="num">{{ money($c->damage) }}</td>
+                                <td class="num">{{ money($c->expenses) }}</td>
                                 <td class="num {{ $cls($c->net) }}">{{ money($c->net) }}</td>
                                 <td class="num">{{ money($c->advances) }}</td>
                             </tr>
@@ -163,6 +166,7 @@
                             <td class="num">{{ money($bt->net_sales) }}</td><td class="num">{{ money($bt->cost) }}</td>
                             <td class="num {{ $cls($bt->gross) }}">{{ money($bt->gross) }}</td><td class="num">{{ $pct($bt->margin) }}</td>
                             <td class="num">{{ money($bt->damage) }}</td>
+                            <td class="num">{{ money($bt->expenses) }}</td>
                             <td class="num {{ $cls($bt->net) }}">{{ money($bt->net) }}</td>
                             <td class="num">{{ money($bt->advances) }}</td>
                         </tr>
@@ -174,11 +178,11 @@
                         <td class="num">{{ money($overall->sales) }}</td><td class="num">{{ money($overall->refunds) }}</td>
                         <td class="num">{{ money($overall->net_sales) }}</td><td class="num">{{ money($overall->cost) }}</td>
                         <td class="num">{{ money($overall->gross) }}</td><td class="num">{{ $pct($overall->margin) }}</td>
-                        <td class="num">{{ money($overall->damage) }}</td><td class="num">{{ money($overall->net) }}</td>
+                        <td class="num">{{ money($overall->damage) }}</td><td class="num">{{ money($overall->expenses) }}</td><td class="num">{{ money($overall->net) }}</td>
                         <td class="num">{{ money($overall->advances) }}</td>
                     </tr>
                     @else
-                    <tr><td colspan="12" class="text-muted">{{ __('No sales in this period.') }}</td></tr>
+                    <tr><td colspan="13" class="text-muted">{{ __('No sales in this period.') }}</td></tr>
                     @endif
                 </tbody>
             </table>

@@ -24,6 +24,7 @@ $currentRoute = request()->route()->getName();
             $isStaff = auth()->user()->role_id == 5;
             // badges = things waiting for this user to approve
             $borrowPending   = \App\Models\StaffBorrow::pendingFor(auth()->user())->count();
+            $expensePending  = \App\Models\Expense::pendingFor(auth()->user())->count();
             $refundPending   = \App\Models\Refund::pendingFor(auth()->user())->count();
             $damagePending   = \App\Models\Damage::pendingFor(auth()->user())->count();
             $transferPending = \App\Models\StockTransfer::pendingFor(auth()->user())->count();
@@ -77,6 +78,15 @@ $currentRoute = request()->route()->getName();
                 <div>{{ __('Advance') }}</div>
                 @if($borrowPending > 0)
                     <span class="badge bg-danger rounded-pill ms-auto">{{ $borrowPending }}</span>
+                @endif
+            </a>
+        </li>
+        <li class="menu-item {{ Str::contains($currentRoute, 'expense.') ? 'active' : ''}}">
+            <a href="{{ route('expense.index') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-receipt"></i>
+                <div>{{ __('Expenses') }}</div>
+                @if($expensePending > 0)
+                    <span class="badge bg-danger rounded-pill ms-auto">{{ $expensePending }}</span>
                 @endif
             </a>
         </li>

@@ -96,6 +96,14 @@ class CategoryController extends Controller
     /** Fields a user may set from the category form. */
     private function categoryFields(Request $request): array
     {
+        $request->validate([
+            'category_name' => 'required|string|max:255',
+            // order on the counter: 1 first, blank = after the numbered ones
+            'arrangement'   => 'nullable|integer|min:0|max:99999',
+        ], [
+            'arrangement.integer' => 'Arrangement must be a whole number (1, 2, 3...) or left blank.',
+        ]);
+
         // every item tracks stock and sells at a fixed price
         return $request->only(['category_name', 'arrangement']) + ['special' => 0, 'has_stock' => 1];
     }

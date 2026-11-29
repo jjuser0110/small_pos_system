@@ -35,7 +35,7 @@
             <tr>
                 <th>{{ __('Date') }}</th><th>{{ __('Shift') }}</th><th>{{ __('Staff') }}</th><th>{{ __('Company') }}</th>
                 <th class="num">{{ __('Orders') }}</th><th class="num">{{ __('Items') }}</th><th class="num">{{ __('Sales') }}</th>
-                <th class="num">{{ __('Refunds') }}</th><th class="num">{{ __('Advances') }}</th><th class="num">{{ __('Net') }}</th>
+                <th class="num">{{ __('Refunds') }}</th><th class="num">{{ __('Advances') }}</th><th class="num">{{ __('Expenses') }}</th><th class="num">{{ __('Net') }}</th>
                 @foreach($totals['methods']->keys() as $m)<th class="num">{{ $m }}</th>@endforeach
             </tr>
         </thead>
@@ -51,13 +51,14 @@
                 <td class="num">{{ money($row->total_order_amount) }}</td>
                 <td class="num">{{ money($row->refund_amount) }}</td>
                 <td class="num">{{ money($row->advance_amount) }}</td>
+                <td class="num">{{ money($row->expense_amount) }}</td>
                 <td class="num">{{ money($row->netAmount()) }}</td>
                 @foreach($totals['methods']->keys() as $m)
                     <td class="num">{{ money($row->items->where('payment_method', $m)->sum('amount')) }}</td>
                 @endforeach
             </tr>
             @empty
-            <tr><td colspan="{{ 10 + $totals['methods']->count() }}" style="text-align:center">{{ __('No shifts found') }}</td></tr>
+            <tr><td colspan="{{ 11 + $totals['methods']->count() }}" style="text-align:center">{{ __('No shifts found') }}</td></tr>
             @endforelse
         </tbody>
         @if($shift_closing->count())
@@ -69,6 +70,7 @@
                 <td class="num">{{ money($totals['sales']) }}</td>
                 <td class="num">{{ money($totals['refunds']) }}</td>
                 <td class="num">{{ money($totals['advances']) }}</td>
+                <td class="num">{{ money($totals['expenses']) }}</td>
                 <td class="num">{{ money($totals['net']) }}</td>
                 @foreach($totals['methods'] as $amount)<td class="num">{{ money($amount) }}</td>@endforeach
             </tr>

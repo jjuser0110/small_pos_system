@@ -20,12 +20,13 @@ use Illuminate\Support\Facades\DB;
  *   net sales    = sales - refunds
  *   capital      = cost of the goods sold (FIFO cost of what was sold, after refunds)
  *   gross profit = net sales - capital
- *   net profit   = gross profit - cost of approved damage
+ *   net profit   = gross profit - cost of approved damage - approved counter expenses
  *
  * Sales of stock that had no cost (e.g. initial stock) are shown as "sales
  * without cost": their profit is overstated because their capital is unknown.
  * Advances are cash paid to staff (repaid from salary), so they are shown as
- * cash, not as a cost.
+ * cash, not as a cost. Counter expenses (e.g. toilet cleaner) are the shop's
+ * cost, so they lower net profit.
  */
 class ProfitReportController extends Controller
 {
@@ -42,7 +43,7 @@ class ProfitReportController extends Controller
             ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->branch_id))
             ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->company_id))
             ->when(in_array($request->shift, ShiftWindow::shifts(), true), fn ($q) => $q->where('shift', $request->shift))
-            ->get(['id', 'branch_id', 'company_id', 'shift', 'total_order_count', 'total_order_amount', 'refund_amount', 'advance_amount']);
+            ->get(['id', 'branch_id', 'company_id', 'shift', 'total_order_count', 'total_order_amount', 'refund_amount', 'advance_amount', 'expense_amount']);
 
         // cost and costed sales per shift, from the per-unit profit rows of its (not voided) orders
         $costs = OrderItemProfit::query()
@@ -108,6 +109,7 @@ class ProfitReportController extends Controller
                 'gross'          => $netSales - $cost,
                 'uncosted_sales' => max(0, $netSales - $costedSales),
                 'advances'       => $list->sum('advance_amount'),
+                'expenses'       => $list->sum('expense_amount'),
                 'damage'         => 0,
             ];
         })->sortBy(['branch_id', 'company_id', 'shift'])->values();
@@ -127,7 +129,7 @@ class ProfitReportController extends Controller
                 'shiftRows'  => $rows->where('company_id', $companyId)->values(),
             ]);
             $total->damage = (float) ($damage[$companyId] ?? 0);
-            $total->net = $total->gross - $total->damage;
+            $total->net = $total->gross - $total->damage - $total->expenses;
             return $total;
         })->sortBy(fn ($c) => ($c->branch->branch_name ?? '') . ' ' . ($c->company->company_name ?? ''))->values();
     }
@@ -140,8 +142,9 @@ class ProfitReportController extends Controller
             'net_sales'=> $list->sum('net_sales'),'cost'    => $list->sum('cost'),
             'gross'    => $list->sum('gross'),    'uncosted_sales' => $list->sum('uncosted_sales'),
             'advances' => $list->sum('advances'), 'damage'  => $list->sum('damage'),
+            'expenses' => $list->sum('expenses'),
         ], $extra);
-        $t->net = $t->gross - $t->damage;
+        $t->net = $t->gross - $t->damage - $t->expenses;
         $t->margin = $t->net_sales > 0 ? round($t->gross / $t->net_sales * 100, 1) : null;
         return $t;
     }

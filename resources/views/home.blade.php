@@ -73,6 +73,7 @@
 
             @if(Auth::user()->isStaff())
                 <a class="btn btn-warning" style="float:right;margin-right:10px" href="{{ route('staff_borrow.index') }}">{{ __('Advance') }}</a>
+                <a class="btn btn-outline-warning" style="float:right;margin-right:10px" href="{{ route('expense.index') }}">{{ __('Expenses') }}</a>
             @endif
         </div>
 
@@ -95,6 +96,7 @@
             ['Sales', $shift_data->total_order_amount ?? 0, true, 'bx-trending-up'],
             ['Refunds', $shift_data->refund_amount ?? 0, true, 'bx-undo'],
             ['Advances', $shift_data->advance_amount ?? 0, true, 'bx-wallet'],
+            ['Expenses', $shift_data->expense_amount ?? 0, true, 'bx-receipt'],
             ['Net', $shift_data ? $shift_data->netAmount() : 0, true, 'bx-money'],
         ] as [$label, $value, $money, $icon])
         <div class="col-6 col-md-4 col-xxl-2 mb-4">
