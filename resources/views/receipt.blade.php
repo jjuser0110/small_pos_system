@@ -5,267 +5,174 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ __('Receipt Preview') }}</title>
     <style>
+        * { box-sizing: border-box; }
+
         body {
+            margin: 0;
+            padding: 70px 0 30px;
             background: #f5f5f5;
-            font-family: 'Courier New', monospace;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
+            font-family: 'Courier New', Courier, monospace;
+            color: #000;
         }
 
         .receipt {
-            width: 80mm;
-            background: white;
-            padding: 10mm;
+            width: 72mm;
+            margin: 0 auto;
+            padding: 4mm 3mm;
+            background: #fff;
             box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            font-size: 12px;
+            line-height: 1.35;
         }
+
+        .center { text-align: center; }
+        .right  { text-align: right; }
+        .bold   { font-weight: bold; }
+
+        .divider       { border-top: 1px dashed #000; margin: 6px 0; }
+        .divider-solid { border-top: 1px solid #000;  margin: 6px 0; }
 
         .receipt-header {
             text-align: center;
-            border-bottom: 2px dashed #000;
-            padding-bottom: 10px;
-            margin-bottom: 15px;
-        }
-
-        .shop-name {
-            font-size: 20px;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-
-        .shop-info {
-            font-size: 11px;
-            line-height: 1.5;
+            font-size: 12px;
+            word-wrap: break-word;
         }
 
         .receipt-title {
             text-align: center;
-            font-size: 16px;
+            font-size: 14px;
             font-weight: bold;
-            margin: 15px 0;
+            letter-spacing: 1px;
+            margin: 4px 0;
         }
 
-        .receipt-info {
-            font-size: 11px;
-            margin-bottom: 15px;
-        }
-
-        .info-row {
+        /* label on the left, value on the right; value never wraps under the label */
+        .row {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 3px;
+            align-items: baseline;
+            gap: 6px;
         }
+        .row > span:first-child { flex: 1 1 auto; min-width: 0; }
+        .row > span:last-child  { flex: 0 0 auto; text-align: right; white-space: nowrap; }
 
-        .items-header {
-            border-top: 2px dashed #000;
-            border-bottom: 1px solid #000;
-            padding: 5px 0;
-            font-size: 11px;
-            font-weight: bold;
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr;
-        }
-
-        .item {
-            padding: 5px 0;
-            font-size: 11px;
-        }
-
-        .item-row {
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr;
-            margin-bottom: 3px;
-        }
-
+        /* each item: full-width name, then "qty x price ...... total" */
+        .item { margin-bottom: 5px; }
         .item-name {
             font-weight: bold;
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
         }
+        .item-detail { padding-left: 8px; }
 
-        .items-section {
-            border-bottom: 1px solid #000;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
-        }
-
-        .totals {
-            font-size: 12px;
-        }
-
-        .total-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 5px;
-        }
-
-        .total-row.grand-total {
-            font-size: 16px;
+        .grand-total {
+            font-size: 15px;
             font-weight: bold;
-            border-top: 2px solid #000;
-            border-bottom: 2px solid #000;
-            padding: 8px 0;
-            margin: 10px 0;
-        }
-
-        .payment-info {
-            font-size: 12px;
-            margin-top: 10px;
-        }
-
-        .payment-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 5px;
+            padding: 3px 0;
         }
 
         .receipt-footer {
             text-align: center;
-            border-top: 2px dashed #000;
-            padding-top: 15px;
-            margin-top: 15px;
-            font-size: 11px;
+            font-size: 12px;
+            word-wrap: break-word;
         }
 
-        .thank-you {
-            font-size: 14px;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-
-        .barcode {
-            text-align: center;
-            margin: 15px 0;
-            font-family: 'Libre Barcode 39', cursive;
-            font-size: 40px;
-            letter-spacing: 2px;
-        }
-
-        
-        @media print {
-            @page {
-                size: 72mm auto; /* 72mm wide, auto height */
-                margin: 2mm 2mm 2mm 2mm; /* small margin top/right/bottom/left */
-            }
-
-            body {
-                margin: 0;
-                padding: 0;
-                background: white;
-            }
-
-            .receipt {
-                width: 68mm; /* slightly smaller than page to avoid cutting */
-                padding: 2mm; /* reduce padding for print */
-                margin: 0 auto;
-                box-shadow: none;
-            }
-
-            button {
-                display: none !important; /* hide the print button */
-            }
-        }
-
-    </style>
-</head>
-<body>
-     <button 
-        onclick="window.location.href='/counter'"
-        style="position: fixed; top: 20px; left: 20px; padding: 10px 18px; background:#444; color:#fff; border: none; border-radius: 6px; cursor: pointer; z-index: 999;">
-        {{ __('Back') }}
-    </button>
-     <button onclick="window.print()" 
-        style="
+        .screen-btn {
             position: fixed;
             top: 20px;
-            right: 20px;
             padding: 10px 18px;
-            background: #000;
             color: #fff;
             border: none;
             border-radius: 6px;
             cursor: pointer;
             font-size: 14px;
             z-index: 999;
-        ">
+        }
+
+        @media print {
+            @page {
+                margin: 0;
+            }
+
+            html, body {
+                width: 72mm;
+                margin: 0;
+                padding: 0;
+                background: #fff;
+            }
+
+            /* print the receipt only: no buttons, no shift timer */
+            body > *:not(.receipt) { display: none !important; }
+
+            .receipt {
+                width: 72mm;
+                margin: 0;
+                padding: 0 1mm 4mm;
+                box-shadow: none;
+            }
+
+            .row, .item { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <button class="screen-btn" style="left: 20px; background:#444;" onclick="window.location.href='/counter'">
+        {{ __('Back') }}
+    </button>
+    <button class="screen-btn" style="right: 20px; background:#000;" onclick="window.print()">
         {{ __('Print Receipt') }}
     </button>
-    <div class="receipt">
-        <!-- Header -->
-        <div class="receipt-header">
-            {!! nl2br(e($receipt_setting->header ?? '')) !!}
-        </div>
 
-        <!-- Receipt Title -->
+    @php
+        $subtotal = (float) ($order->total_price ?? 0);
+        $discount = (float) ($order->discount ?? 0);
+        $total    = (float) ($order->final_total ?? 0) ?: $subtotal - $discount;
+    @endphp
+
+    <div class="receipt">
+        @if(!empty($receipt_setting->header))
+            <div class="receipt-header">{!! nl2br(e($receipt_setting->header)) !!}</div>
+            <div class="divider"></div>
+        @endif
+
         <div class="receipt-title">{{ __('SALES RECEIPT') }}</div>
 
-        <!-- Receipt Info -->
-        <div class="receipt-info">
-            <div class="info-row">
-                <span>{{ __('Receipt No') }}:</span>
-                <span><strong>{{$order->order_no??''}}</strong></span>
-            </div>
-            <div class="info-row">
-                <span>{{ __('Date') }}:</span>
-                <span>{{$order->created_at??''}}</span>
-            </div>
-            <div class="info-row">
-                <span>{{ __('Cashier') }}:</span>
-                <span>{{$order->user->username??''}}</span>
-            </div>
-        </div>
+        <div class="row"><span>{{ __('Receipt No') }}</span><span class="bold">{{ $order->order_no ?? '' }}</span></div>
+        <div class="row"><span>{{ __('Date') }}</span><span>{{ optional($order->created_at)->format('d/m/Y h:i A') }}</span></div>
+        <div class="row"><span>{{ __('Cashier') }}</span><span>{{ $order->user->username ?? '' }}</span></div>
 
-        <!-- Items Header -->
-        <div class="items-header">
-            <span>{{ __('Item') }}</span>
-            <span style="text-align: center;">{{ __('Qty') }}</span>
-            <span style="text-align: right;">{{ __('Price') }}</span>
-        </div>
+        <div class="divider"></div>
 
-        <!-- Items Section -->
-        <div class="items-section">
-            @foreach($order->items as $item)
+        @foreach($order->items as $item)
             <div class="item">
-                <div class="item-row">
-                    <span class="item-name">{{ $item->displayName() }}</span>
-                    <span style="text-align: center;">{{$item->quantity??0}}</span>
-                    <span style="text-align: right;">{{ money($item->total_price??0) }}</span>
-                </div>
-                <div style="font-size: 10px; color: #666; margin-left: 5px;">
-                    @ {{ money($item->single_price??0) }} each
+                <div class="item-name">{{ $item->displayName() }}</div>
+                <div class="row item-detail">
+                    <span>{{ rtrim(rtrim(number_format((float) ($item->quantity ?? 0), 2, '.', ''), '0'), '.') }} x {{ money($item->single_price ?? 0) }}</span>
+                    <span>{{ money($item->total_price ?? 0) }}</span>
                 </div>
             </div>
-            @endforeach
-        </div>
+        @endforeach
 
-        <!-- Totals -->
-        <div class="totals">
-            
-            <div class="total-row grand-total">
-                <span>{{ __('TOTAL') }}:</span>
-                <span>{{ money($order->total_price??0) }}</span>
-            </div>
-        </div>
+        <div class="divider"></div>
 
-        <!-- Payment Info -->
-        <div class="payment-info">
-            <div class="payment-row">
-                <span>{{ __('Payment Method') }}:</span>
-                <span><strong>{{$order->payment_method??''}}</strong></span>
-            </div>
-            <div class="payment-row">
-                <span>{{ __('Amount Paid') }}:</span>
-                <span>{{ money($order->amount_received??0) }}</span>
-            </div>
-            <div class="payment-row" style="font-weight: bold;">
-                <span>{{ __('Change') }}:</span>
-                <span>{{ money($order->change??0) }}</span>
-            </div>
-        </div>
+        <div class="row"><span>{{ __('Items') }}</span><span>{{ $order->items->count() }}</span></div>
+        @if($discount > 0)
+            <div class="row"><span>{{ __('Subtotal') }}</span><span>{{ money($subtotal) }}</span></div>
+            <div class="row"><span>{{ __('Discount') }}</span><span>-{{ money($discount) }}</span></div>
+        @endif
 
-        <!-- Footer -->
-        <div class="receipt-footer">
-            {!! nl2br(e($receipt_setting->footer ?? '')) !!}
-        </div>
+        <div class="divider-solid"></div>
+        <div class="row grand-total"><span>{{ __('TOTAL') }}</span><span>{{ money($total) }}</span></div>
+        <div class="divider-solid"></div>
+
+        <div class="row"><span>{{ __('Payment') }}</span><span class="bold">{{ $order->payment_method ?? '' }}</span></div>
+        <div class="row"><span>{{ __('Amount Paid') }}</span><span>{{ money($order->amount_received ?? 0) }}</span></div>
+        <div class="row bold"><span>{{ __('Change') }}</span><span>{{ money($order->change ?? 0) }}</span></div>
+
+        @if(!empty($receipt_setting->footer))
+            <div class="divider"></div>
+            <div class="receipt-footer">{!! nl2br(e($receipt_setting->footer)) !!}</div>
+        @endif
     </div>
 @include('layouts.shift-timer')
 </body>
