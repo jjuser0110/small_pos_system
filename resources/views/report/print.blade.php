@@ -3,82 +3,125 @@
 <head>
     <meta charset="UTF-8">
     <title>Report - {{ now()->format('Y-m-d') }}</title>
+    @php
+        // 3.0000 -> 3, 2.5000 -> 2.5
+        $qty = fn ($n) => rtrim(rtrim(number_format((float) $n, 4, '.', ''), '0'), '.');
+        // one block per branch + company, so they don't need their own columns
+        $groups = $itemTotals->groupBy(fn ($i) => ($i->branch->branch_name ?? '') . '|' . ($i->company->company_name ?? ''));
+    @endphp
     <style>
         * { box-sizing: border-box; }
-        body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #000; margin: 20px; }
-        h2 { margin: 0 0 4px; }
-        .meta { margin-bottom: 14px; line-height: 1.6; }
-        .meta span { display: inline-block; min-width: 90px; font-weight: bold; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { border: 1px solid #333; padding: 6px 8px; }
-        th { background: #eee; text-align: left; }
-        td.num, th.num { text-align: right; }
-        tfoot td { font-weight: bold; background: #f5f5f5; }
-        .footer { margin-top: 14px; font-size: 11px; color: #555; }
-        .no-print { margin-bottom: 15px; }
-        .no-print button { padding: 6px 14px; cursor: pointer; }
+
+        body {
+            margin: 0;
+            padding: 70px 0 30px;
+            background: #f5f5f5;
+            font-family: 'Courier New', Courier, monospace;
+            color: #000;
+        }
+
+        .paper {
+            width: 72mm;
+            margin: 0 auto;
+            padding: 4mm 3mm;
+            background: #fff;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            font-size: 12px;
+            line-height: 1.35;
+        }
+
+        .title { text-align: center; font-size: 15px; font-weight: bold; letter-spacing: 1px; }
+        .bold { font-weight: bold; }
+        .divider       { border-top: 1px dashed #000; margin: 6px 0; }
+        .divider-solid { border-top: 1px solid #000;  margin: 6px 0; }
+
+        /* label left, value right; the value never wraps */
+        .row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+        .row > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+        .row > span:last-child  { flex: 0 0 auto; text-align: right; white-space: nowrap; }
+
+        .meta-line { overflow-wrap: anywhere; }
+
+        .group-head {
+            font-weight: bold;
+            text-transform: uppercase;
+            margin: 8px 0 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .item { margin-bottom: 5px; }
+        .item-name { overflow-wrap: anywhere; }
+        .item-detail { padding-left: 8px; }
+
+        .subtotal { font-weight: bold; padding-top: 2px; }
+        .grand { font-size: 14px; font-weight: bold; }
+        .footer { text-align: center; font-size: 11px; margin-top: 8px; }
+
+        .screen-btn {
+            position: fixed; top: 20px; padding: 10px 18px; color: #fff; border: none;
+            border-radius: 6px; cursor: pointer; font-size: 14px; z-index: 999;
+        }
 
         @media print {
-            .no-print { display: none; }
-            body { margin: 0; }
-            thead { display: table-header-group; } /* repeat header on each page */
-            tr { page-break-inside: avoid; }
+            @page { margin: 0; }
+            html, body { width: 72mm; margin: 0; padding: 0; background: #fff; }
+            body > *:not(.paper) { display: none !important; }
+            .paper { width: 72mm; margin: 0; padding: 0 1mm 4mm; box-shadow: none; }
+            .item, .row { page-break-inside: avoid; }
         }
     </style>
 </head>
 <body>
-    <div class="no-print">
-        <button onclick="window.print()">{{ __('Print') }}</button>
-        <button onclick="window.close()">{{ __('Close') }}</button>
-    </div>
+    <button class="screen-btn" style="left: 20px; background:#444;" onclick="window.close()">{{ __('Close') }}</button>
+    <button class="screen-btn" style="right: 20px; background:#000;" onclick="window.print()">{{ __('Print') }}</button>
 
-    <h2>{{ __('Sales Report') }}</h2>
-    <div class="meta">
-        <div><span>{{ __('Date') }}:</span> {{ $date_from->format('d/m/Y h:i A') }} - {{ $date_to->format('d/m/Y h:i A') }}</div>
-        <div><span>{{ __('Branches') }}:</span> {{ $selectedBranches }}</div>
-        <div><span>{{ __('Companies') }}:</span> {{ $selectedCompanies }}</div>
-    </div>
+    <div class="paper">
+        <div class="title">{{ __('SALES REPORT') }}</div>
+        <div class="divider"></div>
 
-    <table>
-        <thead>
-            <tr>
-                <th style="width:40px">{{ __('No') }}</th>
-                <th>{{ __('Branch') }}</th>
-                <th>{{ __('Company') }}</th>
-                <th>{{ __('Product') }}</th>
-                <th class="num">{{ __('Total Quantity') }}</th>
-                <th class="num">{{ __('Total Amount') }}</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($itemTotals as $i => $item)
-                <tr>
-                    <td>{{ $i + 1 }}</td>
-                    <td>{{ $item->branch->branch_name ?? '' }}</td>
-                    <td>{{ $item->company->company_name ?? '' }}</td>
-                    <td>{{ $item->product->product_name ?? '' }}@if($item->unit_name) ({{ $item->unit_name }})@endif</td>
-                    <td class="num">{{ $item->total_quantity }}</td>
-                    <td class="num">{{ money($item->total_amount) }}</td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="6" style="text-align:center">{{ __('No data found') }}</td>
-                </tr>
-            @endforelse
-        </tbody>
+        <div class="meta-line"><span class="bold">{{ __('From') }}:</span> {{ $date_from->format('d/m/Y h:i A') }}</div>
+        <div class="meta-line"><span class="bold">{{ __('To') }}:</span> {{ $date_to->format('d/m/Y h:i A') }}</div>
+        <div class="meta-line"><span class="bold">{{ __('Branches') }}:</span> {{ $selectedBranches }}</div>
+        <div class="meta-line"><span class="bold">{{ __('Companies') }}:</span> {{ $selectedCompanies }}</div>
+
+        <div class="divider"></div>
+
+        @forelse($groups as $key => $items)
+            @php [$branchName, $companyName] = explode('|', $key, 2); @endphp
+            <div class="group-head">{{ $branchName }}{{ $branchName && $companyName ? ' / ' : '' }}{{ $companyName }}</div>
+
+            @foreach($items as $item)
+                <div class="item">
+                    <div class="item-name">{{ $item->product->product_name ?? '' }}@if($item->unit_name) ({{ $item->unit_name }})@endif</div>
+                    <div class="row item-detail">
+                        <span>{{ __('Qty') }} {{ $qty($item->total_quantity) }}</span>
+                        <span>{{ money($item->total_amount) }}</span>
+                    </div>
+                </div>
+            @endforeach
+
+            @if($groups->count() > 1)
+                <div class="row subtotal">
+                    <span>{{ __('Subtotal') }} ({{ $qty($items->sum('total_quantity')) }})</span>
+                    <span>{{ money($items->sum('total_amount')) }}</span>
+                </div>
+                <div class="divider"></div>
+            @endif
+        @empty
+            <div style="text-align:center; padding: 10px 0;">{{ __('No data found') }}</div>
+        @endforelse
+
         @if($itemTotals->count())
-        <tfoot>
-            <tr>
-                <td colspan="4" class="num">{{ __('Grand Total') }}</td>
-                <td class="num">{{ $grandQuantity }}</td>
-                <td class="num">{{ money($grandAmount) }}</td>
-            </tr>
-        </tfoot>
+            <div class="divider-solid"></div>
+            <div class="row"><span>{{ __('Total Quantity') }}</span><span>{{ $qty($grandQuantity) }}</span></div>
+            <div class="row grand"><span>{{ __('GRAND TOTAL') }}</span><span>{{ money($grandAmount) }}</span></div>
+            <div class="divider-solid"></div>
         @endif
-    </table>
 
-    <div class="footer">
-        Printed by {{ $login_user->name ?? $login_user->username }} on {{ now()->format('d/m/Y h:i A') }}
+        <div class="footer">
+            {{ __('Printed by') }} {{ $login_user->name ?? $login_user->username }}<br>
+            {{ now()->format('d/m/Y h:i A') }}
+        </div>
     </div>
 
     <script>
