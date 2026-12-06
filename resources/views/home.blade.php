@@ -18,7 +18,9 @@
                 <h3>{{ $greeting }}, {{ $me->name ?: $me->username }}</h3>
                 <div>
                     <span class="fs-chip"><i class="bx bx-user"></i> {{ __($me->role->title ?? '') }}</span>
-                    @if($workingCompany)<span class="fs-chip"><i class="bx bx-buildings"></i> {{ $workingCompany->company_code }}</span>@endif
+                    @if($overview)
+                        <span class="fs-chip"><i class="bx bx-buildings"></i> {{ $overview['company']->company_code ?? __('All companies') }}</span>
+                    @elseif($workingCompany)<span class="fs-chip"><i class="bx bx-buildings"></i> {{ $workingCompany->company_code }}</span>@endif
                     @if($me->branch)<span class="fs-chip"><i class="bx bx-git-branch"></i> {{ $me->branch->branch_code }}</span>@endif
                     <span class="fs-chip"><i class="bx bx-id-card"></i> {{ $me->username }}</span>
                 </div>
@@ -87,7 +89,12 @@
             @if($errors->any())
                 <div class="col-12"><div class="alert alert-danger">{{ $errors->first() }}</div></div>
             @endif
-        @if($shift_data)
+        @if($overview)
+        <div class="col-12 mb-2">
+            <h5 class="mb-0">{{ __('Today') }} {{ $overview['date'] }} · {{ $overview['company']->company_name ?? __('All companies') }}</h5>
+            <small class="text-muted">{{ $overview['shift_count'] }} {{ __('shifts') }}@if($overview['open_count']) ({{ $overview['open_count'] }} {{ __('still open') }})@endif</small>
+        </div>
+        @elseif($shift_data)
         <div class="col-12 mb-2"><h5 class="mb-0">Current shift: {{ $shift_data->shift }} {{ $shift_data->work_date }}</h5></div>
         @endif
         @foreach([

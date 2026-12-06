@@ -43,7 +43,13 @@ class HomeController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $shift_data = ShiftClosing::where('user_id',$user->id)->whereNull('closing_time')->first();
+
+        // superadmin / admin / manager: today's shifts in the picked company (or all in scope);
+        // staff: their own open shift
+        $overview = \App\Support\CompanyPick::available() ? $this->todayOverview($user) : null;
+        $shift_data = $overview
+            ? $overview['totals']
+            : ShiftClosing::where('user_id',$user->id)->whereNull('closing_time')->first();
 
         // staff: today's check-in (login time, company logged in at, shift window)
         $attendance = $user->isStaff()
@@ -52,12 +58,55 @@ class HomeController extends Controller
 
         return view('home', [
             'shift_data'     => $shift_data,
+            'overview'       => $overview,
             'attendance'     => $attendance,
             'workingCompany' => $user->workingCompany(),
             'shiftWindow'    => $user->isStaff() ? $user->currentShiftWindow() : null,
             // managers and admins: expired / expiring soon stock
             'expiry'         => in_array($user->role_id, [1, 2, 3]) ? ExpiringStockController::counts() : null,
         ]);
+    }
+
+    /**
+     * Today's figures added up over every shift in the user's scope and the
+     * company picked in the top bar. Returned as an unsaved ShiftClosing so the
+     * Home cards read it the same way as a single shift.
+     */
+    private function todayOverview($user): array
+    {
+        $today = Carbon::today()->toDateString();
+
+        $query = ShiftClosing::with('items')->where('work_date', $today);
+        if ($user->role_id == 3) {
+            $query->where('branch_id', $user->branch_id);
+        }
+        $this->applyCompanyPick($query);
+        $shifts = $query->get();
+
+        $totals = new ShiftClosing([
+            'work_date'          => $today,
+            'total_order_count'  => $shifts->sum('total_order_count'),
+            'total_item_count'   => $shifts->sum('total_item_count'),
+            'total_order_amount' => round($shifts->sum('total_order_amount'), 2),
+            'refund_amount'      => round($shifts->sum('refund_amount'), 2),
+            'advance_amount'     => round($shifts->sum('advance_amount'), 2),
+            'expense_amount'     => round($shifts->sum('expense_amount'), 2),
+            'first_sale_time'    => $shifts->pluck('first_sale_time')->filter()->min(),
+        ]);
+        $totals->setRelation('items', $shifts->flatMap->items
+            ->groupBy('payment_method')
+            ->map(fn ($rows, $method) => (object) ['payment_method' => $method, 'amount' => round($rows->sum('amount'), 2)])
+            ->values());
+
+        $pickedId = \App\Support\CompanyPick::id();
+
+        return [
+            'date'        => $today,
+            'company'     => $pickedId ? \App\Models\Company::find($pickedId) : null,
+            'shift_count' => $shifts->count(),
+            'open_count'  => $shifts->whereNull('closing_time')->count(),
+            'totals'      => $totals,
+        ];
     }
 
     public function change_password(Request $request){
