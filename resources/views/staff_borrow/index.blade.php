@@ -63,7 +63,7 @@
                         <th>{{ __('Status') }}</th>
                         <th>{{ __('Processed By') }}</th>
                         <th>{{ __('Processed At') }}</th>
-                        @if(Auth::user()->role_id == 1)<th>{{ __('Action') }}</th>@endif
+                        <th>{{ __('Action') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -82,10 +82,10 @@
                         </td>
                         <td>{{ $b->approver->name ?? '' }}</td>
                         <td>{{ $b->status_at }}</td>
-                        @if(Auth::user()->role_id == 1)
                         <td style="white-space:nowrap">
-                            @if($b->status == 'pending')
-                                <div class="d-flex gap-2">
+                            <div class="d-flex gap-2 align-items-center">
+                                <a href="{{ route('staff_borrow.view', $b) }}" class="btn btn-sm btn-outline-primary" title="{{ __('View') }}" onclick="showLoading()"><i class="fa-solid fa-eye"></i></a>
+                            @if(Auth::user()->role_id == 1 && $b->status == 'pending')
                                     <form method="post" action="{{ route('staff_borrow.approve', $b) }}" class="m-0" onsubmit="return confirm('Approve this advance? It will be taken from the shift sales.')">
                                         @csrf
                                         <button type="submit" class="btn btn-sm btn-success">{{ __('Approve') }}</button>
@@ -95,10 +95,9 @@
                                         <input type="hidden" name="reject_reason">
                                         <button type="submit" class="btn btn-sm btn-danger">{{ __('Reject') }}</button>
                                     </form>
-                                </div>
                             @endif
+                            </div>
                         </td>
-                        @endif
                     </tr>
                     @endforeach
                 </tbody>
@@ -116,9 +115,7 @@ $(function(){
         pageLength: 10,
         lengthMenu: [5, 10, 25, 50, 75, 100],
         order: [[0, 'desc']],
-        @if(Auth::user()->role_id == 1)
         columnDefs: [{ orderable: false, targets: -1 }],
-        @endif
     });
 });
 </script>

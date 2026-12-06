@@ -47,4 +47,9 @@ class StaffBorrow extends Model
     {
         return $this->belongsTo('App\Models\Branch')->withTrashed();
     }
+
+    public function company()
+    {
+        return $this->belongsTo('App\Models\Company')->withTrashed();
+    }
 }

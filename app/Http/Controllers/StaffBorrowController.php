@@ -35,6 +35,15 @@ class StaffBorrowController extends Controller
         return view('staff_borrow.index')->with('borrows', $borrows);
     }
 
+    /** One advance in full. Staff see their own; managers their branch; superadmin all. */
+    public function view(StaffBorrow $staff_borrow)
+    {
+        $this->authorizeRecord($staff_borrow, 'user_id');
+        $staff_borrow->load(['user', 'approver', 'branch', 'company', 'shift']);
+
+        return view('staff_borrow.view')->with('borrow', $staff_borrow);
+    }
+
     /** Staff ask for an advance; it is tied to the shift they are working now. */
     public function store(Request $request)
     {
