@@ -70,12 +70,13 @@
             .item, .row { page-break-inside: avoid; }
         }
     </style>
+    @include('layouts.print-paper')
 </head>
 <body>
     <button class="screen-btn" style="left: 20px; background:#444;" onclick="window.close()">{{ __('Close') }}</button>
     <button class="screen-btn" style="right: 20px; background:#000;" onclick="window.print()">{{ __('Print') }}</button>
 
-    <div class="paper">
+    <div class="paper print-paper">
         <div class="title">{{ __('SALES REPORT') }}</div>
         <div class="divider"></div>
 

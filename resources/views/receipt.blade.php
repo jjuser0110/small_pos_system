@@ -114,6 +114,7 @@
             .row, .item { page-break-inside: avoid; }
         }
     </style>
+    @include('layouts.print-paper')
 </head>
 <body>
     <button class="screen-btn" style="left: 20px; background:#444;" onclick="window.location.href='/counter'">
@@ -129,7 +130,7 @@
         $total    = (float) ($order->final_total ?? 0) ?: $subtotal - $discount;
     @endphp
 
-    <div class="receipt">
+    <div class="receipt print-paper">
         @if(!empty($receipt_setting->header))
             <div class="receipt-header">{!! nl2br(e($receipt_setting->header)) !!}</div>
             <div class="divider"></div>
