@@ -68,53 +68,73 @@ class HomeController extends Controller
     }
 
     /**
-     * Today's figures added up over every shift in the user's scope and the
-     * company picked in the top bar. Returned as an unsaved ShiftClosing so the
-     * Home cards read it the same way as a single shift.
+     * Today's figures for the user's scope and the company picked in the top bar,
+     * counted from today's own records (00:00 - 23:59) rather than whole shifts:
+     * a PM shift runs past midnight, so shift totals mix two calendar days.
+     * Returned as an unsaved ShiftClosing so the Home cards read it the same way
+     * as a single shift.
      */
     private function todayOverview($user): array
     {
-        $now = Carbon::now();
-        $today = $now->toDateString();
-        $yesterday = $now->copy()->subDay()->toDateString();
+        $today = Carbon::today()->toDateString();
+        $range = [Carbon::today(), Carbon::today()->endOfDay()];
 
-        // A shift belongs to the day it starts, so the PM shift (22:00 -> 10:00)
-        // that is running after midnight carries yesterday's work_date. Include
-        // yesterday's shifts that are still within their window, otherwise the
-        // early-morning sales never show on Home.
-        $runningFromYesterday = collect(\App\Support\ShiftWindow::shifts())
-            ->filter(function ($s) use ($yesterday, $now) {
-                $w = \App\Support\ShiftWindow::forDate($s, $yesterday);
-                return $w && $w->end->toDateString() !== $yesterday && $now->lessThan($w->logoutAt);
-            })
-            ->values()->all();
-
-        $query = ShiftClosing::with('items')->where(function ($q) use ($today, $yesterday, $runningFromYesterday) {
-            $q->where('work_date', $today);
-            if ($runningFromYesterday) {
-                $q->orWhere(fn ($q) => $q->where('work_date', $yesterday)->whereIn('shift', $runningFromYesterday));
+        // same scope on every query: branch manager -> own branch; picked company
+        $scope = function ($query) use ($user) {
+            if ($user->role_id == 3) {
+                $query->where('branch_id', $user->branch_id);
             }
-        });
-        if ($user->role_id == 3) {
-            $query->where('branch_id', $user->branch_id);
-        }
-        $this->applyCompanyPick($query);
-        $shifts = $query->get();
+            return $this->applyCompanyPick($query);
+        };
+
+        // sales made today (voided orders don't count; refunded ones do, refunds are taken off below)
+        $orders = $scope(Order::query())
+            ->whereBetween('created_at', $range)
+            ->where('status', '!=', 'Voided')
+            ->get(['id', 'shift_closing_id', 'total_item', 'final_total', 'payment_method', 'created_at']);
+
+        // refunds, advances and expenses approved today
+        $refunds = $scope(\App\Models\Refund::query())
+            ->with(['items:id,refund_id,quantity', 'order:id,payment_method'])
+            ->where('status', 'approved')
+            ->whereBetween('status_at', $range)
+            ->get(['id', 'order_id', 'amount']);
+        $advances = $scope(\App\Models\StaffBorrow::query())
+            ->where('status', 'approved')
+            ->whereBetween('status_at', $range)
+            ->sum('amount');
+        $expenses = $scope(\App\Models\Expense::query())
+            ->where('status', 'approved')
+            ->whereBetween('status_at', $range)
+            ->sum('amount');
 
         $totals = new ShiftClosing([
             'work_date'          => $today,
-            'total_order_count'  => $shifts->sum('total_order_count'),
-            'total_item_count'   => $shifts->sum('total_item_count'),
-            'total_order_amount' => round($shifts->sum('total_order_amount'), 2),
-            'refund_amount'      => round($shifts->sum('refund_amount'), 2),
-            'advance_amount'     => round($shifts->sum('advance_amount'), 2),
-            'expense_amount'     => round($shifts->sum('expense_amount'), 2),
-            'first_sale_time'    => $shifts->pluck('first_sale_time')->filter()->min(),
+            'total_order_count'  => $orders->count(),
+            'total_item_count'   => max(0, $orders->sum('total_item') - $refunds->sum(fn ($r) => $r->items->sum('quantity'))),
+            'total_order_amount' => round($orders->sum('final_total'), 2),
+            'refund_amount'      => round($refunds->sum('amount'), 2),
+            'advance_amount'     => round($advances, 2),
+            'expense_amount'     => round($expenses, 2),
+            'first_sale_time'    => optional($orders->min('created_at'))->toDateTimeString(),
         ]);
-        $totals->setRelation('items', $shifts->flatMap->items
-            ->groupBy('payment_method')
-            ->map(fn ($rows, $method) => (object) ['payment_method' => $method, 'amount' => round($rows->sum('amount'), 2)])
+
+        // collected per payment method: today's sales less today's refunds on that method
+        $methods = $orders->groupBy('payment_method')->map(fn ($rows) => $rows->sum('final_total'));
+        foreach ($refunds as $r) {
+            $m = $r->order->payment_method ?? null;
+            $methods[$m] = ($methods[$m] ?? 0) - (float) $r->amount;
+        }
+        $totals->setRelation('items', $methods
+            ->map(fn ($amount, $method) => (object) ['payment_method' => $method, 'amount' => round($amount, 2)])
             ->values());
+
+        // shifts that sold today, plus today's shifts and any still open
+        $shifts = $scope(ShiftClosing::query())
+            ->where(fn ($q) => $q->where('work_date', $today)
+                ->orWhereNull('closing_time')
+                ->orWhereIn('id', $orders->pluck('shift_closing_id')->filter()->unique()))
+            ->get(['id', 'closing_time']);
 
         $pickedId = \App\Support\CompanyPick::id();
 
