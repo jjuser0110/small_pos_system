@@ -74,9 +74,27 @@ class HomeController extends Controller
      */
     private function todayOverview($user): array
     {
-        $today = Carbon::today()->toDateString();
+        $now = Carbon::now();
+        $today = $now->toDateString();
+        $yesterday = $now->copy()->subDay()->toDateString();
 
-        $query = ShiftClosing::with('items')->where('work_date', $today);
+        // A shift belongs to the day it starts, so the PM shift (22:00 -> 10:00)
+        // that is running after midnight carries yesterday's work_date. Include
+        // yesterday's shifts that are still within their window, otherwise the
+        // early-morning sales never show on Home.
+        $runningFromYesterday = collect(\App\Support\ShiftWindow::shifts())
+            ->filter(function ($s) use ($yesterday, $now) {
+                $w = \App\Support\ShiftWindow::forDate($s, $yesterday);
+                return $w && $w->end->toDateString() !== $yesterday && $now->lessThan($w->logoutAt);
+            })
+            ->values()->all();
+
+        $query = ShiftClosing::with('items')->where(function ($q) use ($today, $yesterday, $runningFromYesterday) {
+            $q->where('work_date', $today);
+            if ($runningFromYesterday) {
+                $q->orWhere(fn ($q) => $q->where('work_date', $yesterday)->whereIn('shift', $runningFromYesterday));
+            }
+        });
         if ($user->role_id == 3) {
             $query->where('branch_id', $user->branch_id);
         }
