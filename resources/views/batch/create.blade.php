@@ -302,7 +302,9 @@
             </div>
         </div>
     @endforeach
+@endif
 
+@if(isset($batch) && $batch->status != 'Open')
 <template id="receiptContent">
     <style>
         @@page { size: 80mm auto; margin: 0; }
