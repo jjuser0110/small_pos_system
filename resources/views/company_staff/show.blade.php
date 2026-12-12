@@ -87,6 +87,13 @@
     {{-- pay per shift: worked out and saved when each shift closed --}}
     <div class="card mb-4">
         <div class="card-header">
+            @if($unpaidShifts && $staff->shift_salary !== null && Auth::user()->role_id == 1)
+                <form method="post" action="{{ route('company_staff.fillPay', $staff) }}" class="float-md-end mb-2 mb-md-0"
+                      onsubmit="return confirm(@json(__('Work out pay for :count past shift(s) with the shift salary set now?', ['count' => $unpaidShifts])))">
+                    @csrf
+                    <button class="btn btn-sm btn-primary"><i class="bx bx-calculator me-1"></i>{{ __('Count past shifts') }} ({{ $unpaidShifts }})</button>
+                </form>
+            @endif
             <h5 class="card-title mb-0">{{ __('Shift pay') }} · {{ \Carbon\Carbon::parse($month . '-01')->translatedFormat('F Y') }}</h5>
             <small class="text-muted">{{ __('From login to closing, at most one full shift. Salary per minute = shift salary ÷ shift minutes (3 decimals).') }}</small>
         </div>

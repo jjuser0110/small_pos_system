@@ -120,7 +120,28 @@ class CompanyStaffController extends Controller
             // pay saved on each shift when it closed (login -> close minutes x salary per minute)
             'payShifts'      => $shifts->sortBy('created_at')->values(),
             'salaryTotal'    => round($shifts->whereNotNull('closing_time')->sum('salary_amount'), 2),
+            // closed shifts with no pay (closed before a shift salary was set)
+            'unpaidShifts'   => \App\Models\ShiftClosing::where('user_id', $company_staff->id)->whereNotNull('closing_time')->whereNull('salary_amount')->count(),
         ]);
+    }
+
+    /** Superadmin: work out pay for this person's closed shifts that have none, with the salary set now. */
+    public function fillPay(User $company_staff)
+    {
+        $this->authorizeStaff($company_staff);
+        if ((int) Auth::user()->role_id !== 1) {
+            abort(403, 'Only the superadmin can count past shifts.');
+        }
+        if ($company_staff->shift_salary === null) {
+            return back()->withErrors('Set a Shift Salary for this staff member first.');
+        }
+
+        $filled = 0;
+        foreach (\App\Models\ShiftClosing::where('user_id', $company_staff->id)->whereNotNull('closing_time')->whereNull('salary_amount')->get() as $shift) {
+            $filled += $shift->fillPay() ? 1 : 0;
+        }
+
+        return back()->withSuccess(__('Pay worked out for :count past shift(s).', ['count' => $filled]));
     }
 
     public function edit(User $company_staff)

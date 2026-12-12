@@ -11,4 +11,5 @@ Route::prefix('/company_staff')->as('company_staff.')->middleware(['auth', 'role
     Route::get('/edit/{company_staff}', 'CompanyStaffController@edit')->name('edit');
     Route::post('/update/{company_staff}', 'CompanyStaffController@update')->name('update');
     Route::get('/destroy/{company_staff}', 'CompanyStaffController@destroy')->name('destroy');
+    Route::post('/fill-pay/{company_staff}', 'CompanyStaffController@fillPay')->name('fillPay');
 });

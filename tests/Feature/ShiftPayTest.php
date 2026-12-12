@@ -100,4 +100,40 @@ class ShiftPayTest extends TestCase
             ->assertSee('Shift pay')->assertSee('11h 55m')->assertSee('RM 0.069')
             ->assertSee('RM 49.34')->assertSee('RM 49.68')->assertSee('RM 99.02');
     }
+
+    public function test_past_shifts_closed_before_the_salary_was_set_can_be_counted(): void
+    {
+        $staff = $this->makeUser(5, $this->company, ['shift' => 'AM']);   // no salary yet
+        $old = $this->shiftFrom($staff, '2026-12-01 10:00');
+        $old->close(\Carbon\Carbon::parse('2026-12-01 21:55'));
+        $this->assertNull($old->fresh()->salary_amount);
+
+        $staff->update(['shift_salary' => 50]);
+        $boss = $this->makeUser(1);
+        $this->actingAs($boss)->get(route('company_staff.show', [$staff, 'month' => '2026-12']))->assertSee('Count past shifts (1)');
+
+        // only the superadmin may do it
+        $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
+        $this->actingAs($this->makeUser(3, $this->company))->post(route('company_staff.fillPay', $staff))->assertForbidden();
+
+        $this->actingAs($boss)->post(route('company_staff.fillPay', $staff))->assertSessionHasNoErrors();
+        $this->assertEquals(49.34, $old->fresh()->salary_amount);   // 715 x 0.069
+        $this->assertNotNull($old->fresh()->closing_time);
+
+        // a shift that already has pay is never changed
+        $staff->update(['shift_salary' => 100]);
+        $this->actingAs($boss)->post(route('company_staff.fillPay', $staff));
+        $this->assertEquals(49.34, $old->fresh()->salary_amount);
+    }
+
+    public function test_server_command_counts_all_staff_past_shifts(): void
+    {
+        $staff = $this->makeUser(5, $this->company, ['shift' => 'AM']);
+        $old = $this->shiftFrom($staff, '2026-12-01 10:00');
+        $old->close(\Carbon\Carbon::parse('2026-12-01 22:00'));
+        $staff->update(['shift_salary' => 50]);
+
+        $this->artisan('shifts:fill-pay')->expectsOutput('Pay worked out for 1 past shift(s).')->assertSuccessful();
+        $this->assertEquals(49.68, $old->fresh()->salary_amount);   // 720 x 0.069
+    }
 }

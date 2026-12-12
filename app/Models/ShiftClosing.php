@@ -100,19 +100,39 @@ class ShiftClosing extends Model
     public function close($at): void
     {
         $at = \Carbon\Carbon::parse($at);
+        $this->update(['closing_time' => $at] + $this->payFor($at));
+    }
+
+    /**
+     * A shift that closed before its staff had a shift salary: work out its pay now with
+     * the salary set today, from its saved login and close times. Shifts that already have
+     * pay are never changed. Returns true when pay was filled in.
+     */
+    public function fillPay(): bool
+    {
+        if (!$this->closing_time || $this->salary_amount !== null || $this->user?->shift_salary === null) {
+            return false;
+        }
+        $this->update($this->payFor(\Carbon\Carbon::parse($this->closing_time)));
+        return true;
+    }
+
+    /** Minutes worked and pay for a shift closing at $at (the rule described on close()). */
+    private function payFor(\Carbon\Carbon $at): array
+    {
         $start = $this->created_at ?? $at;
         $shiftMinutes = $this->shiftMinutes();
         $minutes = min($shiftMinutes, max(0, intdiv((int) $start->diffInSeconds($at, false), 60)));
 
+        $data = ['worked_minutes' => $minutes];
         $salary = $this->user?->shift_salary;
-        $data = ['closing_time' => $at, 'worked_minutes' => $minutes];
         if ($salary !== null) {
             $rateThousandths = (int) round(((float) $salary / $shiftMinutes) * 1000);   // 0.069 -> 69
             $payCents = intdiv($minutes * $rateThousandths + 5, 10);                  // 49335 -> 4934
             $data['salary_per_minute'] = $rateThousandths / 1000;
             $data['salary_amount'] = $payCents / 100;
         }
-        $this->update($data);
+        return $data;
     }
 
     /** Length of this shift in minutes (12 hours = 720 for AM and PM). */
