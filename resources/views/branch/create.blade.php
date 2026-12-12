@@ -41,6 +41,14 @@
                     </div>
                     <small class="text-muted">{{ __('When ticked, this branch\'s managers can add and edit staff for their own branch. Only the superadmin can delete staff.') }}</small>
                 </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="managers_can_approve_advance" name="managers_can_approve_advance" value="1"
+                               @checked(old('managers_can_approve_advance', $branch->managers_can_approve_advance ?? false))>
+                        <label class="form-check-label fw-semibold" for="managers_can_approve_advance">{{ __('Branch managers can approve advances') }}</label>
+                    </div>
+                    <small class="text-muted">{{ __('When ticked, this branch\'s managers can approve or reject staff advances for their own branch. When not ticked, only the superadmin can.') }}</small>
+                </div>
                 <hr>
                 <div class="col-12">
                     <button type="submit" name="submitButton" class="btn btn-primary">{{ __('Submit') }}</button>

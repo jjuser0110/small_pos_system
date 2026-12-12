@@ -15,9 +15,13 @@ class Branch extends Model
         'branch_name',
         'branch_code',
         'managers_can_add_staff',   // ticked: this branch's managers may open staff accounts
+        'managers_can_approve_advance', // Yes: this branch's managers may approve staff advances
     ];
 
-    protected $casts = ['managers_can_add_staff' => 'boolean'];
+    protected $casts = [
+        'managers_can_add_staff'       => 'boolean',
+        'managers_can_approve_advance' => 'boolean',
+    ];
 
     public function companies()
     {

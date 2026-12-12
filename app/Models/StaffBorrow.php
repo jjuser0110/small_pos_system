@@ -49,12 +49,12 @@ class StaffBorrow extends Model
         return $query->whereRaw('1 = 0');
     }
 
-    /** A branch manager set to "Can approve advances: Yes" on the Branch Manager form. */
+    /** A branch manager whose branch is set to "Managers approve advances: Yes". */
     public static function managerCanApprove($user): bool
     {
         return $user
             && (int) $user->role_id === 3
-            && (bool) $user->can_approve_advance;
+            && (bool) $user->branch?->managers_can_approve_advance;
     }
 
     /** Superadmin: any advance. Branch manager allowed to approve: advances of their own branch. */

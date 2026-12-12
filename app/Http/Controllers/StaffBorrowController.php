@@ -81,8 +81,8 @@ class StaffBorrowController extends Controller
     }
 
     /**
-     * The superadmin decides, or a manager of the advance's branch who is set to
-     * "Can approve advances: Yes". Approval cuts the amount from the requesting shift's sales.
+     * The superadmin decides, or a manager of the advance's branch when that branch is
+     * set to "Managers approve advances: Yes". Approval cuts the amount from the requesting shift's sales.
      */
     private function decide(StaffBorrow $borrow, $status, $reject_reason = null)
     {

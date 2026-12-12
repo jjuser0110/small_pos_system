@@ -50,7 +50,10 @@ class BranchController extends Controller
             'branch_code' => 'required|string|max:50',
         ]);
         return $request->only(['branch_name', 'branch_code'])
-            + ['managers_can_add_staff' => $request->boolean('managers_can_add_staff')];
+            + [
+                'managers_can_add_staff'       => $request->boolean('managers_can_add_staff'),
+                'managers_can_approve_advance' => $request->boolean('managers_can_approve_advance'),
+            ];
     }
 
     public function destroy(Branch $branch)

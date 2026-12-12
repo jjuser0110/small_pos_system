@@ -61,14 +61,6 @@
                     </select>
                 </div>
                 @endif
-                <div class="col-md-7">
-                    <label class="form-label" for="can_approve_advance">{{ __('Can approve advances?') }}</label>
-                    <select name="can_approve_advance" id="can_approve_advance" class="form-control">
-                        <option value="0" @selected(!old('can_approve_advance', $branch_manager->can_approve_advance ?? false))>{{ __('No') }}</option>
-                        <option value="1" @selected(old('can_approve_advance', $branch_manager->can_approve_advance ?? false))>{{ __('Yes') }}</option>
-                    </select>
-                    <small class="text-muted">{{ __('Yes: this manager can approve or reject staff advances for their own branch. No: only the superadmin can.') }}</small>
-                </div>
                 <hr>
                 <div class="col-12">
                     <button type="submit" name="submitButton" class="btn btn-primary">{{ __('Submit') }}</button>

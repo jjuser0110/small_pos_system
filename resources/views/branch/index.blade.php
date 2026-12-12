@@ -29,6 +29,7 @@
                             <th>{{ __('Branch Name') }}</th>
                             <th>{{ __('Branch Code') }}</th>
                             <th>{{ __('Managers add staff') }}</th>
+                            <th>{{ __('Managers approve advances') }}</th>
                             <th>{{ __('Actions') }}</th>
                         </tr>
                     </thead>
@@ -39,6 +40,7 @@
                             <td>{{$row->branch_name??""}}</td>
                             <td>{{$row->branch_code??""}}</td>
                             <td>@if($row->managers_can_add_staff)<span class="badge bg-label-success">{{ __('Yes') }}</span>@else<span class="badge bg-label-secondary">{{ __('No') }}</span>@endif</td>
+                            <td>@if($row->managers_can_approve_advance)<span class="badge bg-label-success">{{ __('Yes') }}</span>@else<span class="badge bg-label-secondary">{{ __('No') }}</span>@endif</td>
                             <td>
                                 <a href="{{ route('branch.edit',$row) }}" onclick="showLoading()"><i class="fa-solid fa-pen-to-square"></i></a>
                                 <a style="color:red;cursor:pointer" onclick="if(confirm('Are you sure you want to delete?')){showLoading();window.location.href='{{ route('branch.destroy',$row) }}'}"><i class="fa-solid fa-trash"></i></a>
