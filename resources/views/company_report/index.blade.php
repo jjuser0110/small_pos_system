@@ -27,10 +27,10 @@
                 </div>
                 <div class="col-md-3">
                     <label class="form-label" for="branch_id">{{ __('Branch') }}</label>
-                    <select id="branch_id" name="branch_id" class="form-select">
-                        <option value="">{{ __('All branches') }}</option>
+                    <select id="branch_id" name="branch_id" class="form-select" @disabled($branchLocked ?? false)>
+                        @unless($branchLocked ?? false)<option value="">{{ __('All branches') }}</option>@endunless
                         @foreach($branches as $b)
-                            <option value="{{ $b->id }}" @selected(request('branch_id') == $b->id)>{{ $b->branch_name }}</option>
+                            <option value="{{ $b->id }}" @selected(($branchLocked ?? false) || request('branch_id') == $b->id)>{{ $b->branch_name }}</option>
                         @endforeach
                     </select>
                 </div>

@@ -62,6 +62,19 @@ class User extends Authenticatable
 
     public const ROLE_STAFF = 5;
 
+    /** Superadmin, or a branch manager whose branch is set to "Managers view Company Report: Yes". */
+    public function canViewCompanyReport(): bool
+    {
+        return (int) $this->role_id === 1
+            || ((int) $this->role_id === 3 && (bool) $this->branch?->managers_can_view_company_report);
+    }
+
+    /** A branch manager only sees their own branch in the Company Report; null = every branch. */
+    public function companyReportBranchId(): ?int
+    {
+        return (int) $this->role_id === 1 ? null : $this->branch_id;
+    }
+
     public function isStaff(): bool
     {
         return (int) $this->role_id === self::ROLE_STAFF;

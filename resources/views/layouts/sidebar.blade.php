@@ -49,14 +49,14 @@ $currentRoute = request()->route()->getName();
                 <div>{{ __('Profit Report') }}</div>
             </a>
         </li>
-        @if(auth()->user()->role_id == 1)
+        @endif
+        @if(auth()->user()->canViewCompanyReport())
         <li class="menu-item {{ Str::contains($currentRoute, 'company_report.') ? 'active' : ''}}">
             <a href="{{ route('company_report.index') }}" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-buildings"></i>
                 <div>{{ __('Company Report') }}</div>
             </a>
         </li>
-        @endif
         @endif
         @if(!$isStaff)
         <li class="menu-item {{ $currentRoute === 'report.index' ? 'active' : ''}}">

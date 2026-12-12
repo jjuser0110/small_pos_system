@@ -53,6 +53,7 @@ class BranchController extends Controller
             + [
                 'managers_can_add_staff'       => $request->boolean('managers_can_add_staff'),
                 'managers_can_approve_advance' => $request->boolean('managers_can_approve_advance'),
+                'managers_can_view_company_report' => $request->boolean('managers_can_view_company_report'),
             ];
     }
 

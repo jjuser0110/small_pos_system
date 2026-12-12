@@ -49,6 +49,14 @@
                     </div>
                     <small class="text-muted">{{ __('When ticked, this branch\'s managers can approve or reject staff advances for their own branch. When not ticked, only the superadmin can.') }}</small>
                 </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="managers_can_view_company_report" name="managers_can_view_company_report" value="1"
+                               @checked(old('managers_can_view_company_report', $branch->managers_can_view_company_report ?? false))>
+                        <label class="form-check-label fw-semibold" for="managers_can_view_company_report">{{ __('Branch managers can view Company Report') }}</label>
+                    </div>
+                    <small class="text-muted">{{ __('When ticked, this branch\'s managers can open the Company Report, for their own branch\'s companies only.') }}</small>
+                </div>
                 <hr>
                 <div class="col-12">
                     <button type="submit" name="submitButton" class="btn btn-primary">{{ __('Submit') }}</button>

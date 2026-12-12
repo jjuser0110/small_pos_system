@@ -17,12 +17,16 @@ class CompanyReportController extends Controller
 {
     public function index(Request $request)
     {
+        $user = $this->allowedUser();
         [$from, $to] = $this->dates($request);
         $request->validate(['branch_id' => 'nullable|integer']);
 
-        $scope = function ($q) use ($request) {
-            if ($request->filled('branch_id')) {
-                $q->where('branch_id', $request->branch_id);
+        // a branch manager is held to their own branch, whatever the filter says
+        $branchId = $user->companyReportBranchId() ?? ($request->filled('branch_id') ? (int) $request->branch_id : null);
+
+        $scope = function ($q) use ($branchId) {
+            if ($branchId) {
+                $q->where('branch_id', $branchId);
             }
             return $this->applyCompanyPick($q);
         };
@@ -50,13 +54,20 @@ class CompanyReportController extends Controller
             'to'       => $to,
             'groups'   => $groups,
             'total'    => $summary['total'],
-            'branches' => Branch::orderBy('branch_name')->get(),
+            'branches' => $user->companyReportBranchId()
+                ? Branch::whereKey($user->companyReportBranchId())->get()
+                : Branch::orderBy('branch_name')->get(),
+            'branchLocked' => $user->companyReportBranchId() !== null,
         ]);
     }
 
     /** One company's items for the dates. */
     public function show(Request $request, Company $company)
     {
+        $user = $this->allowedUser();
+        if (($branchId = $user->companyReportBranchId()) && (int) $company->branch_id !== $branchId) {
+            abort(403, 'Access denied');
+        }
         [$from, $to] = $this->dates($request);
         $summary = SalesSummary::build($from, $to, 'company_id', fn ($q) => $q->where('company_id', $company->id));
 
@@ -67,6 +78,16 @@ class CompanyReportController extends Controller
             'total'   => $summary['total'],
             'items'   => SalesSummary::items($company->id, $from, $to),
         ]);
+    }
+
+    /** Superadmin, or a manager whose branch allows the Company Report. */
+    private function allowedUser()
+    {
+        $user = auth()->user();
+        if (!$user || !$user->canViewCompanyReport()) {
+            abort(403, 'Access denied');
+        }
+        return $user;
     }
 
     /** From / to dates; this month so far when not given. */
