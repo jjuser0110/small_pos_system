@@ -268,6 +268,12 @@ h1 { color: #16a34a; margin-bottom: 15px; font-size: 18px; }
     box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
 }
 
+.held-count { display:inline-block; min-width:18px; padding:0 5px; margin-left:3px; border-radius:9px; background:#f59e0b; color:#fff; font-size:11px; line-height:18px; }
+.held-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px; background:#f8f9fa; border-radius:8px; margin-bottom:8px; }
+.held-row .held-name { font-weight:600; font-size:13px; }
+.held-row .held-meta { font-size:11px; color:#666; }
+.held-row .held-actions { display:flex; gap:6px; flex-shrink:0; }
+
 @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
 @keyframes slideIn { from {transform: translateY(-50px);} to {transform: translateY(0);} }
 </style>
@@ -310,12 +316,26 @@ h1 { color: #16a34a; margin-bottom: 15px; font-size: 18px; }
 
             <a style="color:red;cursor:pointer" onclick="if(confirm('Are you sure you want to empty shopping cart?')){window.location.href='{{ route('empty_cart') }}'}">{{ __('Empty Cart') }}</a>
             <button class="checkout-btn" onclick="checkout()">{{ __('Checkout') }}</button>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px">
+                <button class="side-btn" onclick="openHeldBills()">{{ __('On Hold') }} <span class="held-count" id="heldCount">0</span></button>
                 <button class="side-btn" onclick="window.location.href='{{ route('refund.create') }}'">{{ __('Refund') }}</button>
                 <button class="side-btn" onclick="window.location.href='{{ route('staff_borrow.index') }}'">{{ __('Advance') }}</button>
                 <button class="side-btn" onclick="window.location.href='{{ route('expense.index') }}'">{{ __('Expenses') }}</button>
             </div>
             <button class="home-btn" onclick="window.location.href='{{ route('home') }}'">{{ __('Home') }}</button>
+        </div>
+    </div>
+</div>
+
+<div class="custom-modal" id="heldModal">
+    <div class="custom-modal-content" style="width:440px">
+        <div class="custom-modal-header">
+            <h5>{{ __('Bills On Hold') }}</h5>
+            <span class="custom-modal-close" onclick="closeHeldBills()">&times;</span>
+        </div>
+        <div class="custom-modal-body" id="heldList" style="max-height:60vh;overflow-y:auto"></div>
+        <div class="custom-modal-footer">
+            <button class="modal-btn cancel-btn" onclick="closeHeldBills()">{{ __('Close') }}</button>
         </div>
     </div>
 </div>
@@ -520,8 +540,75 @@ function checkout() {
     window.location.href = '{{ route('checkout') }}';
 }
 
+// ---------- bills on hold ----------
+let heldBills = [];
+function loadHeldBills() {
+    return fetch('/cart/held', { headers: { 'Accept': 'application/json' } })
+        .then(r => r.json())
+        .then(data => {
+            heldBills = data;
+            document.getElementById('heldCount').innerText = data.length;
+            renderHeldBills();
+        });
+}
+
+function renderHeldBills() {
+    const box = document.getElementById('heldList');
+    if (!heldBills.length) {
+        box.innerHTML = '<div class="empty-cart"><p>' + @json(__('No bills on hold')) + '</p></div>';
+        return;
+    }
+    box.innerHTML = '';
+    heldBills.forEach(b => {
+        const row = document.createElement('div');
+        row.className = 'held-row';
+        row.innerHTML =
+            '<div><div class="held-name"></div><div class="held-meta"></div></div>' +
+            '<div class="held-actions">' +
+            '<button class="modal-btn confirm-btn">' + @json(__('Resume')) + '</button>' +
+            '<button class="modal-btn" style="background:#e74c3c;color:#fff">×</button></div>';
+        row.querySelector('.held-name').innerText = (b.label || @json(__('Bill')) + ' #' + b.id) + ' · ' + money(b.total_price);
+        row.querySelector('.held-meta').innerText = b.held_at + ' · ' + fmtQty(b.total_item) + ' ' + @json(__('item(s)'));
+        const [resumeBtn, delBtn] = row.querySelectorAll('button');
+        resumeBtn.onclick = () => resumeHeldBill(b.id);
+        delBtn.onclick = () => deleteHeldBill(b.id);
+        box.appendChild(row);
+    });
+}
+
+function openHeldBills() {
+    document.getElementById('heldModal').style.display = 'block';
+    loadHeldBills();
+}
+
+function closeHeldBills() {
+    document.getElementById('heldModal').style.display = 'none';
+    searchInput.focus();
+}
+
+function resumeHeldBill(id) {
+    if (cart.length) {
+        alert(@json(__('Cart is not empty. Checkout, hold or empty the current cart first.')));
+        return;
+    }
+    post('/cart/resume', { id })
+        .then(res => {
+            if (res.message) alert(res.message);
+            closeHeldBills();
+            loadCart();
+            loadHeldBills();
+        })
+        .catch(err => alert(err.message));
+}
+
+function deleteHeldBill(id) {
+    if (!confirm(@json(__('Delete this bill on hold? Its items will be discarded.')))) return;
+    post('/cart/held/delete', { id }).then(loadHeldBills).catch(err => alert(err.message));
+}
+
 renderGrid();
 loadCart();
+loadHeldBills();
 searchInput.focus();
 </script>
 @include('layouts.shift-timer')
