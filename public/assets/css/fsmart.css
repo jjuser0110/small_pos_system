@@ -408,3 +408,50 @@ div.dataTables_wrapper div.dataTables_length select { border-radius: 8px !import
   letter-spacing: -.01em;
 }
 html.dark-style .fs-site { color: #4ade80; }
+
+/* ---------- figure cards (Home, reports): fit laptop, desktop and phone ---------- */
+.fs-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.fs-stat-card { padding: 1rem 1.1rem; display: flex; flex-direction: column; justify-content: space-between; gap: .65rem; min-width: 0; margin: 0; }
+.fs-stat-card .fs-stat-head { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.fs-stat-card .fs-stat-icon { width: 34px; height: 34px; border-radius: 10px; font-size: 1.15rem; }
+.fs-stat-card .fs-stat-label { font-size: .72rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
+.fs-stat-card .fs-stat-value {
+  font-size: clamp(1.15rem, .95rem + .55vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -.01em;
+}
+.fs-stat-card.is-main { border-color: var(--fs-green) !important; background: var(--fs-green-soft); }
+.fs-stat-card.is-main .fs-stat-value { color: var(--fs-green-dark); }
+html.dark-style .fs-stat-card.is-main .fs-stat-value { color: #4ade80; }
+.fs-stats-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; margin-bottom: .75rem; }
+.fs-stats-title h5 { margin: 0; }
+@media (max-width: 575.98px) {
+  .fs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+  .fs-stat-card { padding: .8rem .85rem; }
+  .fs-stat-card .fs-stat-icon { width: 28px; height: 28px; font-size: 1rem; }
+  .fs-stat-card .fs-stat-value { font-size: 1.1rem; }
+}
+
+/* the chosen item in a top-bar menu (e.g. the language): white text on green.
+   The theme colours top-bar menu items green, which made "English" invisible. */
+.layout-navbar .dropdown-menu .dropdown-item.active,
+.layout-navbar .dropdown-menu .dropdown-item.active:hover,
+.layout-navbar .dropdown-menu .dropdown-item.active:focus {
+  background: var(--fs-green) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+}
+.layout-navbar .dropdown-menu .dropdown-item:not(.active) { color: var(--fs-text) !important; }
+.layout-navbar .dropdown-menu .dropdown-item:not(.active):hover { background: var(--fs-green-soft) !important; }
+
+/* numbers in tables stay on one line ("RM 136.50", not "RM" / "136.50"); the table scrolls sideways on a phone */
+.table td.text-end, .table th.text-end, .table td.num, .table th.num { white-space: nowrap; }

@@ -37,6 +37,16 @@ class ShiftClosing extends Model
         return $this->belongsTo(\App\Models\User::class, 'user_id')->withTrashed();
     }
 
+    public function company()
+    {
+        return $this->belongsTo(Company::class)->withTrashed();
+    }
+
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class)->withTrashed();
+    }
+
     public function orders()
     {
         return $this->hasMany(Order::class, 'shift_closing_id');
@@ -47,6 +57,27 @@ class ShiftClosing extends Model
     {
         return round((float) $this->total_order_amount - (float) $this->refund_amount
             - (float) $this->advance_amount - (float) $this->expense_amount, 2);
+    }
+
+    /**
+     * Capital and gross profit of this shift, counted like the Profit Report:
+     * gross profit = (sales - refunds) - cost of the goods sold (voided sales left out).
+     */
+    public function profitSummary(): array
+    {
+        $cost = (float) OrderItemProfit::query()
+            ->join('orders', 'orders.id', '=', 'order_item_profits.order_id')
+            ->where('orders.shift_closing_id', $this->id)
+            ->where('orders.status', '!=', 'Voided')
+            ->whereNull('orders.deleted_at')
+            ->sum('order_item_profits.total_cost_price');
+        $netSales = (float) $this->total_order_amount - (float) $this->refund_amount;
+
+        return [
+            'net_sales' => round($netSales, 2),
+            'cost'      => round($cost, 2),
+            'profit'    => round($netSales - $cost, 2),
+        ];
     }
 
     public function details()

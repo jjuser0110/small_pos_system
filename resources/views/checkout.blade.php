@@ -315,6 +315,8 @@
             transform: translateY(0);
         }
 
+        .key-hint { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.45); font: 600 12px 'Segoe UI', sans-serif; vertical-align: middle; }
+
         .btn-hold {
             background: #f59e0b;
             color: white;
@@ -466,8 +468,13 @@
                         <!-- <button class="btn btn-print" id="printBtn" onclick="printReceipt()" disabled>
                             🖨️ Print Receipt
                         </button> -->
-                        <button class="btn btn-complete" id="completeBtn" onclick="completeOrder()" disabled>
-                            <span class="btn-text">{{ __('✓ Complete') }}</span>
+                        {{-- Completed: back to the counter. Completed & Print: open the receipt and print it --}}
+                        <button class="btn btn-complete js-finish" id="completeBtn" onclick="completeOrder(false)" disabled>
+                            <span class="btn-text">{{ __('✓ Completed') }}</span> <kbd class="key-hint">Enter</kbd>
+                            <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                        </button>
+                        <button class="btn btn-print js-finish" id="completePrintBtn" onclick="completeOrder(true)" disabled>
+                            <span class="btn-text">{{ __('🖨 Completed & Print Receipt') }}</span> <kbd class="key-hint">P</kbd>
                             <span class="spinner-border spinner-border-sm d-none" role="status"></span>
                         </button>
                         <button class="btn btn-hold" id="holdBtn" onclick="holdBill()">
@@ -568,7 +575,7 @@
             const changeDisplay = document.getElementById('changeDisplay');
             const insufficientMsg = document.getElementById('insufficientMsg');
             // const printBtn = document.getElementById('printBtn');
-            const completeBtn = document.getElementById('completeBtn');
+            const completeBtn = { set disabled(v) { document.querySelectorAll('.js-finish').forEach(b => b.disabled = v); } };
 
             if (received === 0) {
                 changeDisplay.style.display = 'none';
@@ -593,7 +600,9 @@
             alert('pending');
         }
 
-        function completeOrder() {
+        let finishing = false;
+        function completeOrder(withPrint) {
+            if (finishing) return;          // no double sale from a double tap
             if (cart.length === 0) {
                 alert(@json(__('Cart is empty!')));
                 return;
@@ -605,11 +614,12 @@
                 return;
             }
 
-            const btn = document.getElementById('completeBtn');
+            const btn = document.getElementById(withPrint ? 'completePrintBtn' : 'completeBtn');
             const spinner = btn.querySelector('.spinner-border');
             const btnText = btn.querySelector('.btn-text');
 
-            btn.disabled = true;
+            finishing = true;
+            document.querySelectorAll('.js-finish').forEach(b => b.disabled = true);
             spinner.classList.remove('d-none');
             btnText.textContent = @json(__('Processing...'));
 
@@ -635,10 +645,10 @@
             .then(res => res.json().catch(() => ({ status: 'error', message: 'Server error (' + res.status + ')' })))
             .then(data => {
                 if (data.status === 'success') {
-                    alert(`Order completed successfully!\n\nTotal: RM ${totalAmount.toFixed(2)}\nReceived: RM ${received.toFixed(2)}\nChange: RM ${change.toFixed(2)}\n\nThank you!`);
-
-                    // Clear cart and redirect
-                    window.location.href = '/receipt/'+data.order_id;
+                    // the cart is already emptied by the server
+                    window.location.href = withPrint
+                        ? '/receipt/' + data.order_id + '?print=1'
+                        : '/counter?done=1&change=' + change.toFixed(2);
                 } else {
                     alert(@json(__('Failed to place order')) + ': ' + (data.message || @json(__('Unknown error'))));
                     resetButton();
@@ -688,14 +698,31 @@
         }
 
         function resetButton() {
-            const btn = document.getElementById('completeBtn');
-            btn.disabled = false;
-            btn.querySelector('.spinner-border').classList.add('d-none');
-            btn.querySelector('.btn-text').textContent = '✓ Complete';
+            finishing = false;
+            document.querySelectorAll('.js-finish').forEach(b => {
+                b.disabled = false;
+                b.querySelector('.spinner-border').classList.add('d-none');
+            });
+            document.querySelector('#completeBtn .btn-text').textContent = @json(__('✓ Completed'));
+            document.querySelector('#completePrintBtn .btn-text').textContent = @json(__('🖨 Completed & Print Receipt'));
         }
 
         // Initialize
         loadCart();
+
+        // Enter = "Completed", P = "Completed & Print" (once the amount covers the total).
+        // A focused button keeps its own Enter; P is ignored while typing in a text box.
+        document.addEventListener('keydown', function (e) {
+            if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+            const isEnter = e.key === 'Enter';
+            const isP = e.key === 'p' || e.key === 'P';
+            if (!isEnter && !isP) return;
+            if (isEnter && e.target.tagName === 'BUTTON') return;
+            if (isP && (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type !== 'number'))) return;
+            e.preventDefault();
+            calculateChange();
+            if (!document.getElementById('completeBtn').disabled) completeOrder(isP);
+        });
 
         // Auto-focus amount input
         setTimeout(() => {

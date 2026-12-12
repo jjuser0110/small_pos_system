@@ -49,6 +49,14 @@ $currentRoute = request()->route()->getName();
                 <div>{{ __('Profit Report') }}</div>
             </a>
         </li>
+        @if(auth()->user()->role_id == 1)
+        <li class="menu-item {{ Str::contains($currentRoute, 'company_report.') ? 'active' : ''}}">
+            <a href="{{ route('company_report.index') }}" class="menu-link">
+                <i class="menu-icon tf-icons bx bx-buildings"></i>
+                <div>{{ __('Company Report') }}</div>
+            </a>
+        </li>
+        @endif
         @endif
         @if(!$isStaff)
         <li class="menu-item {{ $currentRoute === 'report.index' ? 'active' : ''}}">
@@ -193,13 +201,15 @@ $currentRoute = request()->route()->getName();
                 <div>{{ __('Receipt Setting') }}</div>
             </a>
         </li>
-        @if(auth()->user()->role_id == 1)
-        <li class="menu-item {{ Str::contains($currentRoute, 'company_staff.index') ? 'active' : ''}}">
+        @if(auth()->user()->role_id == 1 || (auth()->user()->role_id == 3 && auth()->user()->branch?->managers_can_add_staff))
+        <li class="menu-item {{ Str::contains($currentRoute, 'company_staff.') ? 'active' : ''}}">
             <a href="{{ route('company_staff.index') }}" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-group"></i>
                 <div>{{ __('Staff') }}</div>
             </a>
         </li>
+        @endif
+        @if(auth()->user()->role_id == 1)
         <li class="menu-item {{ Str::contains($currentRoute, 'activity_log.') ? 'active' : ''}}">
             <a href="{{ route('activity_log.index') }}" class="menu-link">
                 <i class="menu-icon tf-icons bx bx-history"></i>

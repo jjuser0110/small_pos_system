@@ -16,6 +16,18 @@ class CompanyStaffController extends Controller
 {
     const STAFF_ROLE = 5;
 
+    public function __construct()
+    {
+        // a branch manager may manage staff only when the superadmin ticked it on their branch
+        $this->middleware(function ($request, $next) {
+            $user = Auth::user();
+            if ($user && (int) $user->role_id === 3 && !$user->branch?->managers_can_add_staff) {
+                abort(403, 'Your branch is not allowed to open staff accounts. Ask the superadmin.');
+            }
+            return $next($request);
+        });
+    }
+
     public function index(Request $request)
     {
         $login_user = Auth::user();
@@ -147,6 +159,9 @@ class CompanyStaffController extends Controller
     public function destroy(User $company_staff)
     {
         $this->authorizeStaff($company_staff);
+        if ((int) Auth::user()->role_id !== 1) {
+            abort(403, 'Only the superadmin can delete staff.');
+        }
 
         $company_staff->delete();
 

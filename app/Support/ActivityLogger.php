@@ -21,6 +21,10 @@ class ActivityLogger
         \App\Models\RunningNumber::class,
         \App\Models\StockLog::class,          // stock history has its own page (item log)
         \App\Models\OrderItemProfit::class,   // cost rows written with every sale
+        // written with every sale: the sale itself is logged once as the Order (keeps checkout fast)
+        \App\Models\OrderItem::class,
+        \App\Models\ShiftMethodClosing::class,
+        \App\Models\ShiftClosingDetail::class,
     ];
 
     /** Fields never shown in the log. */
@@ -31,6 +35,12 @@ class ActivityLogger
         \App\Models\Product::class   => ['stock_quantity'],
         \App\Models\BatchItem::class => ['balance'],
         \App\Models\User::class      => ['last_login_at', 'last_seen_at'],
+        // checkout fills in the new order's totals right after creating it (voids still logged: status changes)
+        \App\Models\Order::class => ['total_product', 'total_item', 'total_price', 'tax_amount', 'final_total',
+            'amount_received', 'change', 'payment_method'],
+        // a shift's running totals move with every sale / refund / advance / expense (each logged on its own)
+        \App\Models\ShiftClosing::class => ['total_order_count', 'total_item_count', 'total_order_amount',
+            'first_sale_time', 'refund_amount', 'advance_amount', 'expense_amount'],
     ];
 
     private static bool $paused = false;

@@ -2,6 +2,7 @@
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
     <a href="{{ route('shift_closing.index') }}" class="btn btn-outline-secondary float-end mt-3 js-back-btn" onclick="showLoading()"><i class="bx bx-arrow-back"></i> {{ __('Back') }}</a>
+    <a href="{{ route('shift_closing.slip', [$shift_closing, 'print' => 1]) }}" class="btn btn-primary float-end mt-3 me-2"><i class="bx bx-printer"></i> {{ __('Print shift report') }}</a>
     <h4 class="py-3 breadcrumb-wrapper mb-4">
         <a class="text-muted fw-light" href="{{ route('shift_closing.index') }}">{{ __('Shift Report') }} /</a>
         {{ $shift_closing->user->name ?? '' }} · {{ $shift_closing->shift }} {{ $shift_closing->work_date }}

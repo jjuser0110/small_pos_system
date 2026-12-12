@@ -40,6 +40,30 @@ class ShiftClosingController extends Controller
         ]));
     }
 
+    /** One shift's printable report (thermal paper). Staff: their own; managers within scope. */
+    public function slip(Request $request, ShiftClosing $shift_closing)
+    {
+        $this->authorizeRecord($shift_closing, 'user_id');
+
+        return self::slipView($shift_closing, false, $request->boolean('print'), route('shift_closing.view', $shift_closing));
+    }
+
+    /** The shift report slip: sales, refunds, advances, expenses, net to hand over, payment methods, profit. */
+    public static function slipView(ShiftClosing $shift, bool $justClosed, bool $autoPrint, string $doneUrl)
+    {
+        $shift->load(['user', 'company', 'branch', 'items']);
+
+        return view('shift_closing.slip', [
+            'shift'      => $shift,
+            'profit'     => $shift->profitSummary(),
+            'advances'   => \App\Models\StaffBorrow::with('user')->where('shift_closing_id', $shift->id)->whereIn('status', ['approved', 'pending'])->get(),
+            'expenses'   => \App\Models\Expense::where('shift_closing_id', $shift->id)->whereIn('status', ['approved', 'pending'])->get(),
+            'justClosed' => $justClosed,
+            'autoPrint'  => $autoPrint,
+            'doneUrl'    => $doneUrl,
+        ]);
+    }
+
     public function view(ShiftClosing $shift_closing)
     {
         // staff may view their own shifts; managers within their scope

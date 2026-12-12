@@ -27,7 +27,7 @@ class BranchController extends Controller
 
     public function store(Request $request)
     {
-        $branch = Branch::create($request->all());
+        $branch = Branch::create($this->fields($request));
 
         return redirect()->route('branch.index')->withSuccess('Data saved');
     }
@@ -39,8 +39,18 @@ class BranchController extends Controller
 
     public function update(Request $request, Branch $branch)
     {
-        $branch->update($request->all());
+        $branch->update($this->fields($request));
         return redirect()->route('branch.index')->withSuccess('Data updated');
+    }
+
+    private function fields(Request $request): array
+    {
+        $request->validate([
+            'branch_name' => 'required|string|max:255',
+            'branch_code' => 'required|string|max:50',
+        ]);
+        return $request->only(['branch_name', 'branch_code'])
+            + ['managers_can_add_staff' => $request->boolean('managers_can_add_staff')];
     }
 
     public function destroy(Branch $branch)

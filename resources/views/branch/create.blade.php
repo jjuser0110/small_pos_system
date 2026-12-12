@@ -33,6 +33,14 @@
                     value="{{$branch->branch_code??''}}"
                     required/>
                 </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="managers_can_add_staff" name="managers_can_add_staff" value="1"
+                               @checked(old('managers_can_add_staff', $branch->managers_can_add_staff ?? false))>
+                        <label class="form-check-label fw-semibold" for="managers_can_add_staff">{{ __('Branch managers can open staff accounts') }}</label>
+                    </div>
+                    <small class="text-muted">{{ __('When ticked, this branch\'s managers can add and edit staff for their own branch. Only the superadmin can delete staff.') }}</small>
+                </div>
                 <hr>
                 <div class="col-12">
                     <button type="submit" name="submitButton" class="btn btn-primary">{{ __('Submit') }}</button>

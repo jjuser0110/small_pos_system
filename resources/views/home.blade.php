@@ -90,47 +90,45 @@
                 <div class="col-12"><div class="alert alert-danger">{{ $errors->first() }}</div></div>
             @endif
         @if($overview)
-        <div class="col-12 mb-2">
+        <div class="col-12 mb-3">
             <h5 class="mb-0">{{ __('Today') }} {{ $overview['date'] }} · {{ $overview['company']->company_name ?? __('All companies') }}</h5>
-            <small class="text-muted">{{ $overview['shift_count'] }} {{ __('shifts') }}@if($overview['open_count']) ({{ $overview['open_count'] }} {{ __('still open') }})@endif</small>
+            <small class="text-muted">{{ $overview['shift_count'] }} {{ __('shifts') }}@if($overview['open_count']) ({{ $overview['open_count'] }} {{ __('still open') }})@endif
+                @if($shift_data && $shift_data->first_sale_time) · {{ __('First sale') }}: {{ \Carbon\Carbon::parse($shift_data->first_sale_time)->format('H:i') }}@endif</small>
         </div>
         @elseif($shift_data)
-        <div class="col-12 mb-2"><h5 class="mb-0">Current shift: {{ $shift_data->shift }} {{ $shift_data->work_date }}</h5></div>
-        @endif
-        @foreach([
-            ['Orders', $shift_data->total_order_count ?? 0, false, 'bx-receipt'],
-            ['Items Sold', $shift_data->total_item_count ?? 0, false, 'bx-cart'],
-            ['Sales', $shift_data->total_order_amount ?? 0, true, 'bx-trending-up'],
-            ['Refunds', $shift_data->refund_amount ?? 0, true, 'bx-undo'],
-            ['Advances', $shift_data->advance_amount ?? 0, true, 'bx-wallet'],
-            ['Expenses', $shift_data->expense_amount ?? 0, true, 'bx-receipt'],
-            ['Net', $shift_data ? $shift_data->netAmount() : 0, true, 'bx-money'],
-        ] as [$label, $value, $money, $icon])
-        <div class="col-6 col-md-4 col-xxl-2 mb-4">
-            <div class="card h-100"><div class="card-body p-3">
-                <div class="fs-stat">
-                    <span class="fs-stat-icon"><i class="bx {{ $icon }}"></i></span>
-                    <div class="min-w-0">
-                        <div class="fs-stat-label">{{ __($label) }}</div>
-                        <div class="fs-stat-value">{{ $money ? money($value) : $value + 0 }}</div>
-                    </div>
-                </div>
-            </div></div>
+        <div class="col-12 mb-3">
+            <h5 class="mb-0">{{ __('Current shift') }}: {{ $shift_data->shift }} {{ $shift_data->work_date }}</h5>
+            @if($shift_data->first_sale_time)<small class="text-muted">{{ __('First sale') }}: {{ \Carbon\Carbon::parse($shift_data->first_sale_time)->format('H:i') }}</small>@endif
         </div>
-        @endforeach
-        @if($shift_data)
-            @foreach($shift_data->items as $item)
-            <div class="col-6 col-md-2 mb-4">
-                <div class="card h-100"><div class="card-body p-3">
-                    <small class="text-muted">{{ strtoupper($item->payment_method ?? '') }}</small>
-                    <div class="fs-5 fw-semibold">{{ money($item->amount ?? 0) }}</div>
-                </div></div>
-            </div>
-            @endforeach
-            <div class="col-12 text-muted mb-3">First sale: {{ $shift_data->first_sale_time ?? '-' }}</div>
         @endif
+        <div class="col-12">
+            @include('layouts.stats', ['stats' => [
+                ['label' => 'Orders',     'value' => ($shift_data->total_order_count ?? 0) + 0,     'icon' => 'bx-receipt'],
+                ['label' => 'Items Sold', 'value' => ($shift_data->total_item_count ?? 0) + 0,      'icon' => 'bx-cart'],
+                ['label' => 'Sales',      'value' => money($shift_data->total_order_amount ?? 0),   'icon' => 'bx-trending-up'],
+                ['label' => 'Refunds',    'value' => money($shift_data->refund_amount ?? 0),        'icon' => 'bx-undo'],
+                ['label' => 'Advances',   'value' => money($shift_data->advance_amount ?? 0),       'icon' => 'bx-wallet'],
+                ['label' => 'Expenses',   'value' => money($shift_data->expense_amount ?? 0),       'icon' => 'bx-shopping-bag'],
+                ['label' => 'Net',        'value' => money($shift_data ? $shift_data->netAmount() : 0), 'icon' => 'bx-money', 'main' => true],
+            ]])
+
+            @if($shift_data && $shift_data->items->isNotEmpty())
+                <div class="fs-stats-title">
+                    <h6 class="text-muted text-uppercase small fw-bold mb-0">{{ __('By payment method') }}</h6>
+                </div>
+                @include('layouts.stats', ['stats' => $shift_data->items->map(fn ($item) => [
+                    'label' => strtoupper($item->payment_method ?? ''),
+                    'value' => money($item->amount ?? 0),
+                    'icon'  => strtolower($item->payment_method ?? '') === 'cash' ? 'bx-money-withdraw' : 'bx-credit-card',
+                ])->all()])
+            @endif
+        </div>
     </div>
     <!--/ Card Border Shadow -->
+
+    @if($branchSummary)
+        @include('home._branch_summary')
+    @endif
 </div>
 
 
@@ -149,7 +147,7 @@
         var time = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' +
                    pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
 
-        if (confirm('Your shift will be recorded as closed : ' + time + '.\n\nAre you sure you want to end your shift?\n\nYOU WILL BE LOGGED OUT.')) {
+        if (confirm('Your shift will be recorded as closed : ' + time + '.\n\nAre you sure you want to end your shift?\n\nYour shift report will print, then YOU WILL BE LOGGED OUT.')) {
             showLoading();
             window.location.href = '{{ route('shift_closing') }}';
         }

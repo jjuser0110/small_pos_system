@@ -115,14 +115,34 @@
         }
     </style>
     @include('layouts.print-paper')
+    <style>
+        .done-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; padding: 12px; background: rgba(255,255,255,.96); box-shadow: 0 -4px 18px rgba(0,0,0,.12); z-index: 50; }
+        .done-btn { flex: 1; border: 0; border-radius: 12px; padding: 16px 12px; font-size: 18px; font-weight: 700; cursor: pointer; }
+        .done-again { flex: 0 0 38%; background: #f1f5f2; color: #1f2a24; }
+        .done-ok { background: #16a34a; color: #fff; box-shadow: 0 6px 16px rgba(22,163,74,.3); }
+        body { padding-bottom: 90px; }
+        @media print { .done-bar { display: none !important; } body { padding-bottom: 0; } }
+    </style>
 </head>
 <body>
+    @if(request()->boolean('print'))
+        {{-- just paid at the checkout: print now, then "All done" returns to the counter --}}
+        <div class="done-bar">
+            <button class="done-btn done-again" onclick="window.print()">🖨 {{ __('Print again') }}</button>
+            <button class="done-btn done-ok" id="allDoneBtn" onclick="window.location.href='/counter'">✓ {{ __('All done') }}</button>
+        </div>
+        <script>
+            window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+            window.addEventListener('afterprint', function () { document.getElementById('allDoneBtn').focus(); });
+        </script>
+    @else
     <button class="screen-btn" style="left: 20px; background:#444;" onclick="window.location.href='/counter'">
         {{ __('Back') }}
     </button>
     <button class="screen-btn" style="right: 20px; background:#000;" onclick="window.print()">
         {{ __('Print Receipt') }}
     </button>
+    @endif
 
     @php
         $subtotal = (float) ($order->total_price ?? 0);

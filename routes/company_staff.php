@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('/company_staff')->as('company_staff.')->middleware(['auth', 'role:1'])->group(function() { // staff accounts: superadmin only
+Route::prefix('/company_staff')->as('company_staff.')->middleware(['auth', 'role:1,3'])->group(function() { // superadmin; branch managers only when their branch allows it (controller)
     Route::get('/index', 'CompanyStaffController@index')->name('index');
     Route::get('/create', 'CompanyStaffController@create')->name('create');
     Route::post('/store', 'CompanyStaffController@store')->name('store');

@@ -611,6 +611,16 @@ loadCart();
 loadHeldBills();
 searchInput.focus();
 </script>
+@if(request()->boolean('done'))
+{{-- just finished a sale with "Completed": a short message, then the URL is cleaned so a refresh does not show it again --}}
+<div id="saleDone" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#16a34a;color:#fff;padding:12px 22px;border-radius:12px;font:600 16px 'Segoe UI',sans-serif;box-shadow:0 10px 28px rgba(22,163,74,.35);text-align:center">
+    ✓ {{ __('Completed') }}@if(is_numeric(request('change'))) · {{ __('Change') }}: {{ money((float) request('change')) }}@endif
+</div>
+<script>
+    setTimeout(function () { var el = document.getElementById('saleDone'); if (el) el.remove(); }, 4000);
+    history.replaceState(null, '', location.pathname);
+</script>
+@endif
 @include('layouts.shift-timer')
 @include('layouts.counter-notifications')
 </body>

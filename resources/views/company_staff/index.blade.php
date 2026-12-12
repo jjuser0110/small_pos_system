@@ -49,7 +49,9 @@
                             <td>@if(isset($row) && $row->is_active == 1)<span style="color:green">{{ __('Active') }}</span>@else<span style="color:red">{{ __('Inactive') }}</span>@endif</td>
                             <td>
                                 <a href="{{ route('company_staff.edit',$row) }}" onclick="showLoading()"><i class="fa-solid fa-pen-to-square"></i></a>
+                                @if(Auth::user()->role_id == 1)
                                 <a style="color:red;cursor:pointer" onclick="if(confirm('Are you sure you want to delete?')){showLoading();window.location.href='{{ route('company_staff.destroy',$row) }}'}"><i class="fa-solid fa-trash"></i></a>
+                                @endif
                             </td>
                         </tr>
                         @endforeach

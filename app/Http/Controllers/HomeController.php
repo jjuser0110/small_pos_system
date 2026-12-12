@@ -59,6 +59,7 @@ class HomeController extends Controller
         return view('home', [
             'shift_data'     => $shift_data,
             'overview'       => $overview,
+            'branchSummary'  => (int) $user->role_id === 1 ? $this->branchSummary($request) : null,
             'attendance'     => $attendance,
             'workingCompany' => $user->workingCompany(),
             'shiftWindow'    => $user->isStaff() ? $user->currentShiftWindow() : null,
@@ -145,6 +146,31 @@ class HomeController extends Controller
             'open_count'  => $shifts->whereNull('closing_time')->count(),
             'totals'      => $totals,
         ];
+    }
+
+    /**
+     * Superadmin: every branch's totals for a date range (default today), counted by
+     * calendar day like the cards above. Follows the top bar company pick.
+     */
+    private function branchSummary(Request $request): array
+    {
+        $request->validate([
+            'date_from' => 'nullable|date',
+            'date_to'   => 'nullable|date|after_or_equal:date_from',
+        ]);
+        $from = $request->filled('date_from') ? Carbon::parse($request->date_from) : Carbon::today();
+        $to = $request->filled('date_to') ? Carbon::parse($request->date_to) : Carbon::today();
+
+        $summary = \App\Support\SalesSummary::build($from, $to, 'branch_id', fn ($q) => $this->applyCompanyPick($q));
+        $branches = \App\Models\Branch::withTrashed()->whereIn('id', $summary['rows']->pluck('id'))->get()->keyBy('id');
+        $summary['rows'] = $summary['rows']
+            ->map(function ($row) use ($branches) {
+                $row->branch = $branches[$row->id] ?? null;
+                return $row;
+            })
+            ->sortBy(fn ($r) => $r->branch->branch_name ?? '')->values();
+
+        return $summary + ['from' => $from, 'to' => $to];
     }
 
     public function change_password(Request $request){
@@ -285,11 +311,17 @@ class HomeController extends Controller
             return redirect()->back()->withInfo('Nothing To Close');
         }
 
-        // closed successfully: log out
+        // closed successfully: log out, then show this shift's report and print it.
+        // The page is built here, so it still shows after the logout; "All done" opens the login.
+        $locale = app()->getLocale();
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
+        if ($shift) {
+            app()->setLocale($locale);
+            return ShiftClosingController::slipView($shift->fresh(), true, true, route('login'));
+        }
         return redirect()->route('login')->withSuccess('Shift closed. You have been logged out.');
     }
 }

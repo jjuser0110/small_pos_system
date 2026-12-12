@@ -76,7 +76,7 @@ class RoleAccessTest extends TestCase
             'payment_method.index'   => 'role:1,2',
             'receipt_setting.store'  => 'role:1,2,3',
             'company.index'          => 'role:1,2,3',
-            'company_staff.update'   => 'role:1',
+            'company_staff.update'   => 'role:1,3',   // managers only when their branch is ticked (checked in the controller)
             'order.index'            => 'role:1,2,3',
             'product.index'          => 'role:1,2,3',
             'batch.index'            => 'role:1,2,3',

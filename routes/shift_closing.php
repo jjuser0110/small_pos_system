@@ -8,4 +8,5 @@ Route::prefix('/shift_closing')->as('shift_closing.')->middleware(['auth'])->gro
     Route::get('/index', 'ShiftClosingController@index')->name('index');
     Route::get('/print', 'ShiftClosingController@print')->name('print');
     Route::get('/view/{shift_closing}', 'ShiftClosingController@view')->name('view');
+    Route::get('/slip/{shift_closing}', 'ShiftClosingController@slip')->name('slip');
 });
