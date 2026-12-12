@@ -40,7 +40,35 @@ class StaffBorrow extends Model
     public static function pendingFor($user)
     {
         $query = self::where('status', 'pending');
-        return (int) ($user->role_id ?? 0) === 1 ? $query : $query->whereRaw('1 = 0');
+        if ((int) ($user->role_id ?? 0) === 1) {
+            return $query;
+        }
+        if (self::managerCanApprove($user)) {
+            return $query->where('branch_id', $user->branch_id);
+        }
+        return $query->whereRaw('1 = 0');
+    }
+
+    /** A branch manager set to "Can approve advances: Yes" on the Branch Manager form. */
+    public static function managerCanApprove($user): bool
+    {
+        return $user
+            && (int) $user->role_id === 3
+            && (bool) $user->can_approve_advance;
+    }
+
+    /** Superadmin: any advance. Branch manager allowed to approve: advances of their own branch. */
+    public function canBeDecidedBy($user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+        if ((int) $user->role_id === 1) {
+            return true;
+        }
+        return self::managerCanApprove($user)
+            && (int) $this->branch_id === (int) $user->branch_id
+            && (int) $this->user_id !== (int) $user->id;   // never their own
     }
 
     public function branch()

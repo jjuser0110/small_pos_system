@@ -25,6 +25,7 @@ class User extends Authenticatable
         'username',
         'role_id',
         'is_active',
+        'can_approve_advance',   // branch manager: Yes = may approve staff advances of own branch
         'branch_id',
         'company_id',
         'shift',
@@ -42,7 +43,8 @@ class User extends Authenticatable
     ];
 
     protected $casts = [
-        'email_verified_at' => 'datetime',
+        'email_verified_at'   => 'datetime',
+        'can_approve_advance' => 'boolean',
     ];
 
     public function role()

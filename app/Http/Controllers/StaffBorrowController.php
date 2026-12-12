@@ -80,11 +80,14 @@ class StaffBorrowController extends Controller
         return $this->decide($staff_borrow, 'rejected', $request->reject_reason);
     }
 
-    /** Only the superadmin decides. Approval cuts the amount from the requesting shift's sales. */
+    /**
+     * The superadmin decides, or a manager of the advance's branch who is set to
+     * "Can approve advances: Yes". Approval cuts the amount from the requesting shift's sales.
+     */
     private function decide(StaffBorrow $borrow, $status, $reject_reason = null)
     {
         $login_user = Auth::user();
-        if ((int) $login_user->role_id !== 1) {
+        if (!$borrow->canBeDecidedBy($login_user)) {
             abort(403);
         }
 

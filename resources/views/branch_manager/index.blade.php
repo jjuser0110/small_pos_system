@@ -31,6 +31,7 @@
                             <th>{{ __('Name') }}</th>
                             <th>{{ __('Role') }}</th>
                             <th>{{ __('Status') }}</th>
+                            <th>{{ __('Approve Advance') }}</th>
                             <th>{{ __('Actions') }}</th>
                         </tr>
                     </thead>
@@ -43,6 +44,7 @@
                             <td>{{$row->name??""}}</td>
                             <td>{{$row->role->title??""}}</td>
                             <td>@if(isset($row) && $row->is_active == 1)<span style="color:green">{{ __('Active') }}</span>@else<span style="color:red">{{ __('Inactive') }}</span>@endif</td>
+                            <td>@if($row->can_approve_advance)<span class="badge bg-label-success">{{ __('Yes') }}</span>@else<span class="badge bg-label-secondary">{{ __('No') }}</span>@endif</td>
                             <td>
                                 <a href="{{ route('branch_manager.edit',$row) }}" onclick="showLoading()"><i class="fa-solid fa-pen-to-square"></i></a>
                                 <a style="color:red;cursor:pointer" onclick="if(confirm('Are you sure you want to delete?')){showLoading();window.location.href='{{ route('branch_manager.destroy',$row) }}'}"><i class="fa-solid fa-trash"></i></a>

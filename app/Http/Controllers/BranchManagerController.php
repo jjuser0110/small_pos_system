@@ -33,6 +33,7 @@ class BranchManagerController extends Controller
             'username'  => 'required|unique:users,username,NULL,id,deleted_at,NULL',
             'password'  => 'required|string|min:6',
             'branch_id' => 'required|exists:branches,id',
+            'can_approve_advance' => 'nullable|in:0,1',
         ]);
         if ($validator->fails()) {
             return redirect()->back()
@@ -46,6 +47,7 @@ class BranchManagerController extends Controller
             'password'  => Hash::make($request->password),
             'role_id'   => self::MANAGER_ROLE,
             'branch_id' => $request->branch_id,
+            'can_approve_advance' => $request->boolean('can_approve_advance'),
         ]);
 
         return redirect()->route('branch_manager.index')->withSuccess('Data saved');
@@ -68,6 +70,7 @@ class BranchManagerController extends Controller
             'branch_id' => 'required|exists:branches,id',
             'is_active' => 'nullable|in:0,1',
             'password'  => 'nullable|string|min:6',
+            'can_approve_advance' => 'nullable|in:0,1',
         ]);
 
         $data = [
@@ -76,6 +79,9 @@ class BranchManagerController extends Controller
         ];
         if ($request->filled('is_active')) {
             $data['is_active'] = (int) $request->is_active;
+        }
+        if ($request->filled('can_approve_advance')) {
+            $data['can_approve_advance'] = $request->boolean('can_approve_advance');
         }
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);

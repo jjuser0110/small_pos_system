@@ -93,7 +93,7 @@
                         <td style="white-space:nowrap">
                             <div class="d-flex gap-2 align-items-center">
                                 <a href="{{ route('staff_borrow.view', $b) }}" class="btn btn-sm btn-outline-primary" title="{{ __('View') }}" onclick="showLoading()"><i class="fa-solid fa-eye"></i></a>
-                            @if(Auth::user()->role_id == 1 && $b->status == 'pending')
+                            @if($b->status == 'pending' && $b->canBeDecidedBy(Auth::user()))
                                     <form method="post" action="{{ route('staff_borrow.approve', $b) }}" class="m-0" onsubmit="return confirm('Approve this advance? It will be taken from the shift sales.')">
                                         @csrf
                                         <button type="submit" class="btn btn-sm btn-success">{{ __('Approve') }}</button>

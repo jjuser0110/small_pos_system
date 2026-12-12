@@ -47,7 +47,7 @@
                         @endif
                     </tbody>
                 </table>
-                @if(Auth::user()->role_id == 1 && $borrow->status == 'pending')
+                @if($borrow->status == 'pending' && $borrow->canBeDecidedBy(Auth::user()))
                 <div class="card-body d-flex gap-2">
                     <form method="post" action="{{ route('staff_borrow.approve', $borrow) }}" class="m-0" onsubmit="return confirm('Approve this advance? It will be taken from the shift sales.')">
                         @csrf
