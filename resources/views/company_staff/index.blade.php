@@ -32,6 +32,7 @@
                             <th>{{ __('Name') }}</th>
                             <th>{{ __('Role') }}</th>
                             <th>{{ __('Shift') }}</th>
+                            <th>{{ __('Shift Salary') }}</th>
                             <th>{{ __('Status') }}</th>
                             <th>{{ __('Actions') }}</th>
                         </tr>
@@ -46,6 +47,7 @@
                             <td><a href="{{ route('company_staff.show', $row) }}">{{$row->name??""}}</a></td>
                             <td>{{$row->role->title??""}}</td>
                             <td>{{$row->shift??""}}</td>
+                            <td data-order="{{ $row->shift_salary ?? 0 }}">{{ $row->shift_salary !== null ? money($row->shift_salary) : '—' }}</td>
                             <td>@if(isset($row) && $row->is_active == 1)<span style="color:green">{{ __('Active') }}</span>@else<span style="color:red">{{ __('Inactive') }}</span>@endif</td>
                             <td>
                                 <a href="{{ route('company_staff.edit',$row) }}" onclick="showLoading()"><i class="fa-solid fa-pen-to-square"></i></a>

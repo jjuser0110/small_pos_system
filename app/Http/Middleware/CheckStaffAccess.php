@@ -74,7 +74,7 @@ class CheckStaffAccess
             ? ShiftWindow::forDate($shift->shift ?? $user->shift ?? 'AM', \Carbon\Carbon::parse($shift->work_date)->toDateString())
             : null;
         $closeAt = $window && $window->logoutAt->lessThan(now()) ? $window->logoutAt : now();
-        $shift->update(['closing_time' => $closeAt]);
+        $shift->close($closeAt);
 
         return $shift;
     }

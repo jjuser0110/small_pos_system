@@ -25,6 +25,9 @@ class ShiftClosing extends Model
         'expense_amount',
         'first_sale_time',
         'closing_time',
+        'worked_minutes',
+        'salary_per_minute',
+        'salary_amount',
     ];
 
     public function items()
@@ -85,6 +88,41 @@ class ShiftClosing extends Model
         return $this->hasMany(ShiftClosingDetail::class);
     }
 
+    /**
+     * Close this shift and save its pay (every way a shift closes goes through here):
+     *   minutes worked  = login (the record is created at login) -> close, whole minutes,
+     *                     at most one full shift (the 15-min early login / grace is not extra pay)
+     *   salary / minute = shift salary / shift length in minutes, to 3 decimals (RM 50 / 720 = 0.069)
+     *   pay             = minutes x salary per minute, to 2 decimals (715 x 0.069 = 49.335 -> 49.34)
+     * Worked in whole thousandths of a ringgit so the rounding is always exact.
+     * The pay is kept with the shift: a later salary change does not alter past shifts.
+     */
+    public function close($at): void
+    {
+        $at = \Carbon\Carbon::parse($at);
+        $start = $this->created_at ?? $at;
+        $shiftMinutes = $this->shiftMinutes();
+        $minutes = min($shiftMinutes, max(0, intdiv((int) $start->diffInSeconds($at, false), 60)));
+
+        $salary = $this->user?->shift_salary;
+        $data = ['closing_time' => $at, 'worked_minutes' => $minutes];
+        if ($salary !== null) {
+            $rateThousandths = (int) round(((float) $salary / $shiftMinutes) * 1000);   // 0.069 -> 69
+            $payCents = intdiv($minutes * $rateThousandths + 5, 10);                  // 49335 -> 4934
+            $data['salary_per_minute'] = $rateThousandths / 1000;
+            $data['salary_amount'] = $payCents / 100;
+        }
+        $this->update($data);
+    }
+
+    /** Length of this shift in minutes (12 hours = 720 for AM and PM). */
+    public function shiftMinutes(): int
+    {
+        $code = $this->shift ?? $this->user?->shift;
+        $window = $code ? \App\Support\ShiftWindow::forDate($code, \Carbon\Carbon::parse($this->work_date ?? now())->toDateString()) : null;
+        return $window ? max(1, (int) round($window->start->diffInMinutes($window->end))) : 720;
+    }
+
     /** The staff member's open shift record, or null. */
     public static function openFor($user): ?self
     {
@@ -111,7 +149,7 @@ class ShiftClosing extends Model
             $previous = $otherDay
                 ? \App\Support\ShiftWindow::forDate($open->shift ?? $user->shift ?? 'AM', \Carbon\Carbon::parse($open->work_date)->toDateString())
                 : null;
-            $open->update(['closing_time' => $previous?->logoutAt ?? now()]);
+            $open->close($previous?->logoutAt ?? now());
             $open = null;
         }
 

@@ -70,7 +70,15 @@
                     @foreach($borrows as $b)
                     <tr>
                         <td>{{ $b->created_at }}</td>
-                        <td>{{ $b->user->name ?? '' }} ({{ $b->user->username ?? '' }})</td>
+                        <td>
+                            {{-- opens the staff profile (pay, attendance, advances) on this advance's month --}}
+                            @if($b->user && (Auth::user()->role_id == 1 || (Auth::user()->role_id == 3 && Auth::user()->branch?->managers_can_add_staff)))
+                                <a href="{{ route('company_staff.show', [$b->user, 'month' => $b->created_at?->format('Y-m')]) }}" class="fw-semibold">{{ $b->user->name }}</a>
+                            @else
+                                {{ $b->user->name ?? '' }}
+                            @endif
+                            <small class="text-muted">({{ $b->user->username ?? '' }})</small>
+                        </td>
                         <td>{{ money($b->amount) }}</td>
                         <td>{{ $b->reason }}</td>
                         <td>

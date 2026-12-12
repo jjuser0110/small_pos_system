@@ -30,6 +30,9 @@
                 @foreach([
                     ['Present days', $presentDays],
                     ['Working time', $fmt($minutesWorked)],
+                    ['Shift Salary', $staff->shift_salary !== null ? money($staff->shift_salary) : '—'],
+                    ['Salary this month', money($salaryTotal)],
+                    ['After advances', money($salaryTotal - $advanceTotal)],
                     ['Advances (approved)', money($advanceTotal)],
                     ['Advances (pending)', money($advancePending)],
                     ['Sales in shifts (after refunds)', money($salesTotal)],
@@ -37,7 +40,7 @@
                 ] as [$label, $value])
                 <div class="col-6 col-md-4 mb-3">
                     <div class="card h-100"><div class="card-body p-3">
-                        <small class="text-muted">{{ $label }}</small>
+                        <small class="text-muted">{{ __($label) }}</small>
                         <div class="fs-5 fw-semibold">{{ $value }}</div>
                     </div></div>
                 </div>
@@ -77,6 +80,49 @@
                     <tr><td colspan="8" class="text-muted">{{ __('No shifts this month.') }}</td></tr>
                     @endforelse
                 </tbody>
+            </table>
+        </div>
+    </div>
+
+    {{-- pay per shift: worked out and saved when each shift closed --}}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">{{ __('Shift pay') }} · {{ \Carbon\Carbon::parse($month . '-01')->translatedFormat('F Y') }}</h5>
+            <small class="text-muted">{{ __('From login to closing, at most one full shift. Salary per minute = shift salary ÷ shift minutes (3 decimals).') }}</small>
+        </div>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>{{ __('Date') }}</th><th>{{ __('Shift') }}</th><th>{{ __('Started') }}</th><th>{{ __('Closed') }}</th>
+                        <th class="text-end">{{ __('Worked') }}</th><th class="text-end">{{ __('Per minute') }}</th><th class="text-end">{{ __('Pay') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($payShifts as $s)
+                    <tr>
+                        <td>{{ \Carbon\Carbon::parse($s->work_date)->format('d M') }}</td>
+                        <td>{{ $s->shift }}</td>
+                        <td>{{ $s->created_at?->format('d/m H:i') }}</td>
+                        <td>@if($s->closing_time){{ \Carbon\Carbon::parse($s->closing_time)->format('d/m H:i') }}@else<span class="badge bg-label-warning">{{ __('Still open') }}</span>@endif</td>
+                        <td class="text-end">@if($s->worked_minutes !== null){{ intdiv($s->worked_minutes, 60) }}h {{ $s->worked_minutes % 60 }}m <small class="text-muted">({{ $s->worked_minutes }} min)</small>@endif</td>
+                        <td class="text-end">{{ $s->salary_per_minute !== null ? 'RM ' . number_format($s->salary_per_minute, 3) : '' }}</td>
+                        <td class="text-end fw-semibold">{{ $s->salary_amount !== null ? money($s->salary_amount) : ($s->closing_time ? '—' : '') }}</td>
+                    </tr>
+                    @empty
+                    <tr><td colspan="7" class="text-center text-muted py-3">{{ __('No shifts this month.') }}</td></tr>
+                    @endforelse
+                </tbody>
+                @if($payShifts->isNotEmpty())
+                <tfoot>
+                    <tr>
+                        <th colspan="4">{{ __('Total') }}</th>
+                        <th class="text-end">{{ intdiv((int) $payShifts->sum('worked_minutes'), 60) }}h {{ (int) $payShifts->sum('worked_minutes') % 60 }}m</th>
+                        <th></th>
+                        <th class="text-end">{{ money($salaryTotal) }}</th>
+                    </tr>
+                </tfoot>
+                @endif
             </table>
         </div>
     </div>

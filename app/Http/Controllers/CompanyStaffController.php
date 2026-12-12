@@ -53,6 +53,7 @@ class CompanyStaffController extends Controller
             'password'   => 'required|string|min:6',
             'company_id' => ['required', Rule::in($this->scopedCompanies()->pluck('id')->all())],
             'shift'      => ['required', Rule::in(ShiftWindow::shifts())],
+            'shift_salary' => 'nullable|numeric|min:0|max:99999',
         ]);
         if ($validator->fails()) {
             return redirect()->back()
@@ -71,6 +72,7 @@ class CompanyStaffController extends Controller
             'company_id' => $company->id,
             'branch_id'  => $company->branch_id,
             'shift'      => $request->shift,
+            'shift_salary' => $request->filled('shift_salary') ? round($request->shift_salary, 2) : null,
         ]);
 
         return redirect()->route('company_staff.index')->withSuccess('Data saved');
@@ -115,6 +117,9 @@ class CompanyStaffController extends Controller
             'salesTotal'     => $shifts->sum('total_order_amount') - $shifts->sum('refund_amount'),
             'refundTotal'    => $shifts->sum('refund_amount'),
             'shiftsByDate'   => $shifts->groupBy(fn ($s) => (string) $s->work_date),
+            // pay saved on each shift when it closed (login -> close minutes x salary per minute)
+            'payShifts'      => $shifts->sortBy('created_at')->values(),
+            'salaryTotal'    => round($shifts->whereNotNull('closing_time')->sum('salary_amount'), 2),
         ]);
     }
 
@@ -135,6 +140,7 @@ class CompanyStaffController extends Controller
             'shift'      => ['required', Rule::in(ShiftWindow::shifts())],
             'is_active'  => 'nullable|in:0,1',
             'password'   => 'nullable|string|min:6',
+            'shift_salary' => 'nullable|numeric|min:0|max:99999',
         ]);
 
         $company = Company::findOrFail($request->company_id);
@@ -144,6 +150,7 @@ class CompanyStaffController extends Controller
             'company_id' => $company->id,
             'branch_id'  => $company->branch_id,
             'shift'      => $request->shift,
+            'shift_salary' => $request->filled('shift_salary') ? round($request->shift_salary, 2) : null,
         ];
         if ($request->filled('is_active')) {
             $data['is_active'] = (int) $request->is_active;

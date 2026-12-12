@@ -49,6 +49,16 @@
                     @enderror
                 </div>
                 <div class="col-md-6">
+                    <label class="form-label" for="shift_salary">{{ __('Shift Salary (RM)') }}</label>
+                    <input type="number" id="shift_salary" name="shift_salary" class="form-control" min="0" step="0.01" inputmode="decimal"
+                           value="{{ old('shift_salary', isset($company_staff) && $company_staff->shift_salary !== null ? $company_staff->shift_salary + 0 : '') }}"
+                           placeholder="{{ __('e.g. 60') }}">
+                    <small class="text-muted">{{ __('Pay for one shift. The staff page counts it for each day present.') }}</small>
+                    @error('shift_salary')
+                        <small class="text-danger d-block">{{ $message }}</small>
+                    @enderror
+                </div>
+                <div class="col-md-6">
                     <label class="form-label" for="username">{{ __('Username') }}</label>
                     <input
                     type="text"

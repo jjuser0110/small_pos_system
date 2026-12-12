@@ -293,7 +293,7 @@ class HomeController extends Controller
         $closed = false;
 
         if (isset($shift)) {
-            $shift->update(['closing_time' => Carbon::now()]);
+            $shift->close(Carbon::now());
             $closed = true;
         }
 

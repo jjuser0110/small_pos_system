@@ -44,7 +44,6 @@
                 <table class="dt-column-search table table-bordered" id="mytable">
                     <thead>
                         <tr>
-                            <th>#</th>
                             <th>{{ __('Item Code') }}</th>
                             <th>{{ __('Item Name') }}</th>
                             <th>{{ __('Category') }}</th>
@@ -63,7 +62,6 @@
                     <tbody>
                         @foreach($product as $index => $row)
                         <tr>
-                            <td>{{$index+1??""}}</td>
                             <td data-order="{{ $row->item_code }}" class="fw-semibold">{{ $row->item_code }}</td>
                             <td>{{$row->product_name??""}}</td>
                             <td>{{$row->category->category_name??""}}</td>
@@ -235,6 +233,12 @@
             pageLength: 10,
             displayLength: 5,
             lengthMenu: [5, 10, 25, 50, 75, 100],
+            // the search box only looks at Item Code (0), Item Name (1) and Barcode (3)
+            columnDefs: [
+                { targets: [0, 1, 3], searchable: true },
+                { targets: '_all', searchable: false },
+            ],
+            language: { searchPlaceholder: @json(__('Item code, name or barcode')) },
         });
 
         window.openAdjustModal = function(id, name, stock){
