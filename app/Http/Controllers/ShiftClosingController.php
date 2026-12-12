@@ -48,6 +48,17 @@ class ShiftClosingController extends Controller
         return self::slipView($shift_closing, false, $request->boolean('print'), route('shift_closing.view', $shift_closing));
     }
 
+    /** The report of the shift the server just closed at shift end (shown once, then the login). */
+    public function lastSlip(Request $request)
+    {
+        $id = $request->session()->pull('closed_shift_slip');
+        $shift = $id ? ShiftClosing::find($id) : null;
+        if (!$shift) {
+            return redirect()->route('login');
+        }
+        return self::slipView($shift, true, true, route('login'));
+    }
+
     /** The shift report slip: sales, refunds, advances, expenses, net to hand over, payment methods, profit. */
     public static function slipView(ShiftClosing $shift, bool $justClosed, bool $autoPrint, string $doneUrl)
     {

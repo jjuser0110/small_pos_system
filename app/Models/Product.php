@@ -17,6 +17,7 @@ class Product extends Model
         'category_id',
         'product_name',
         'product_code',
+        'item_code',
         'barcode',
         'selling_price',
         'margin',
@@ -29,6 +30,33 @@ class Product extends Model
         'connected_product_quantity',
         'supplier_id',
     ];
+
+    /**
+     * Every new item gets its company's next item code (1, 2, 3 ...), counting deleted
+     * items too so a code is never reused. Staff can type it at the counter.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Product $product) {
+            if ($product->item_code || !$product->company_id) {
+                return;
+            }
+            $product->item_code = (int) \Illuminate\Support\Facades\DB::table('products')
+                ->where('company_id', $product->company_id)
+                ->lockForUpdate()
+                ->max('item_code') + 1;
+        });
+
+        // moved to another company (its category changed company): take that company's next code
+        static::updating(function (Product $product) {
+            if ($product->isDirty('company_id') && $product->company_id) {
+                $product->item_code = (int) \Illuminate\Support\Facades\DB::table('products')
+                    ->where('company_id', $product->company_id)
+                    ->lockForUpdate()
+                    ->max('item_code') + 1;
+            }
+        });
+    }
 
     public function branch()
     {

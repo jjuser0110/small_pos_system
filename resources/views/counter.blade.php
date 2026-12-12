@@ -60,6 +60,7 @@ h1 { color: #16a34a; margin-bottom: 15px; font-size: 18px; }
 .product-card:active { transform: translateY(-1px); }
 .product-name { font-weight: 600; color: #333; margin-bottom: 5px; font-size: 12px; }
 .product-price { color: #16a34a; font-weight: bold; font-size: 14px; }
+.product-code { display: inline-block; margin-right: 5px; padding: 0 5px; border-radius: 5px; background: #e8f6ee; color: #15803d; font-size: 11px; font-weight: 700; }
 .out-of-stock { color: #e74c3c; font-size: 12px; font-weight: bold; margin-top: 5px; }
 
 .cart-header { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #e0e0e0; }
@@ -287,7 +288,7 @@ h1 { color: #16a34a; margin-bottom: 15px; font-size: 18px; }
             @include('layouts.pref-switch', ['variant' => 'plain'])
         </div>
         <div class="barcode-scanner">
-            <input type="text" id="barcode" class="barcode-input" placeholder="{{ __('Scan barcode or type item name...') }}" autocomplete="off">
+            <input type="text" id="barcode" class="barcode-input" placeholder="{{ __('Scan barcode, or type item name / code...') }}" autocomplete="off">
         </div>
         <div class="categories" id="categories">
             <button class="category-btn active" data-category="all">{{ __('All') }}</button>
@@ -370,8 +371,11 @@ const searchInput = document.getElementById('barcode');
 function visibleSellables() {
     const term = searchInput.value.trim().toLowerCase();
     if (term) {
-        // typing searches every category by name or barcode
-        return sellables.filter(s => s.name.toLowerCase().includes(term) || (s.barcode || '').toLowerCase().includes(term));
+        // typing searches every category: item name, barcode, or item code (exact code first)
+        const hits = sellables.filter(s => s.name.toLowerCase().includes(term)
+            || (s.barcode || '').toLowerCase().includes(term)
+            || (s.code !== null && String(s.code).startsWith(term)));
+        return hits.sort((a, b) => (String(b.code) === term) - (String(a.code) === term));
     }
     return selectedCategory === 'all' ? sellables : sellables.filter(s => String(s.category_id) === String(selectedCategory));
 }
@@ -391,6 +395,12 @@ function renderGrid() {
         const name = document.createElement('div');
         name.className = 'product-name';
         name.innerText = s.name;
+        if (s.code !== null) {
+            const code = document.createElement('span');
+            code.className = 'product-code';
+            code.innerText = '#' + s.code;
+            name.prepend(code);
+        }
         card.appendChild(name);
 
         if (s.unit_label) {
@@ -431,13 +441,18 @@ function findByBarcode(code) {
     code = code.trim();
     return code ? sellables.find(s => (s.barcode || '') === code) : null;
 }
+// an item code typed + Enter adds the item in its base unit (sell options share the code)
+function findByCode(code) {
+    code = code.trim();
+    return /^\d+$/.test(code) ? sellables.find(s => String(s.code) === code && s.unit_id === null) : null;
+}
 
 searchInput.addEventListener('input', renderGrid);
 searchInput.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
     const term = searchInput.value.trim();
-    const exact = findByBarcode(term);
+    const exact = findByBarcode(term) || findByCode(term);
     const matches = visibleSellables();
     if (exact) {
         addToCart(exact);

@@ -24,7 +24,13 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-2">
+                        <label class="form-label" for="item_code">{{ __('Item Code') }}</label>
+                        {{-- numbered per company (1, 2, 3 ...) when the item is saved; typed at the counter to find it --}}
+                        <input type="text" class="form-control bg-light fw-semibold" id="item_code" readonly tabindex="-1"
+                               value="{{ $product->item_code ?? '' }}" placeholder="{{ __('Given when saved') }}">
+                    </div>
+                    <div class="col-md-4">
                         <label class="form-label" for="product_name">{{ __('Item Name') }}</label>
                         <input
                         type="text"

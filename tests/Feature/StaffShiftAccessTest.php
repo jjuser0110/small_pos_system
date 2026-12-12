@@ -144,9 +144,11 @@ class StaffShiftAccessTest extends TestCase
         $this->travelTo(Carbon::parse('2026-11-08 22:10'));
         $this->get('http://shopa.test/home')->assertOk();   // still in grace
 
+        // shift over: the shift is closed and its report shown to print, then the login
         $this->travelTo(Carbon::parse('2026-11-08 22:16'));
-        $this->get('http://shopa.test/home')->assertRedirect(route('login'));
+        $this->get('http://shopa.test/home')->assertRedirect(route('shift_closing.last_slip'));
         $this->assertGuest();
+        $this->get('http://shopa.test' . route('shift_closing.last_slip', [], false))->assertOk()->assertSee('SHIFT REPORT');
 
         $attendance = StaffAttendance::where('user_id', $staff->id)->first();
         $this->assertSame('auto', $attendance->clock_out_reason);

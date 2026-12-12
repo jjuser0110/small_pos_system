@@ -45,6 +45,7 @@
                     <thead>
                         <tr>
                             <th>#</th>
+                            <th>{{ __('Item Code') }}</th>
                             <th>{{ __('Item Name') }}</th>
                             <th>{{ __('Category') }}</th>
                             <th>{{ __('Barcode') }}</th>
@@ -63,6 +64,7 @@
                         @foreach($product as $index => $row)
                         <tr>
                             <td>{{$index+1??""}}</td>
+                            <td data-order="{{ $row->item_code }}" class="fw-semibold">{{ $row->item_code }}</td>
                             <td>{{$row->product_name??""}}</td>
                             <td>{{$row->category->category_name??""}}</td>
                             <td>{{$row->barcode??""}}</td>

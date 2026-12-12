@@ -26,6 +26,8 @@ Route::post('/change_password', [App\Http\Controllers\HomeController::class, 'ch
 Route::get('/counter', [App\Http\Controllers\HomeController::class, 'counter'])->name('counter');
 Route::get('/checkout', [App\Http\Controllers\HomeController::class, 'checkout'])->name('checkout');
 Route::get('/shift_closing', [App\Http\Controllers\HomeController::class, 'shift_closing'])->name('shift_closing');
+// after the server closed an ended shift: show its report once (the shift id is kept in the session, never in the URL)
+Route::get('/shift-report/last', [App\Http\Controllers\ShiftClosingController::class, 'lastSlip'])->name('shift_closing.last_slip');
 Route::get('/receipt/{order_id}', [App\Http\Controllers\HomeController::class, 'receipt'])->name('receipt');
 
 // Cart / counter actions: any logged-in user (the counter is used by every role)

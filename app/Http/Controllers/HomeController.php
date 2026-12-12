@@ -246,6 +246,7 @@ class HomeController extends Controller
                 'unit_label'  => $p->uom_dt->uom_name ?? null,
                 'price'       => round((float) $p->selling_price, 2),
                 'barcode'     => $p->barcode,
+                'code'        => $p->item_code,
                 'stock'       => $stock,
             ];
             foreach ($p->relationLoaded('units') ? $p->units : [] as $unit) {
@@ -258,6 +259,7 @@ class HomeController extends Controller
                     'unit_label'  => $unit->name,
                     'price'       => round((float) $unit->price, 2),
                     'barcode'     => $unit->barcode,
+                    'code'        => $p->item_code,
                     'stock'       => $unit->base_qty > 0 ? floor($stock / $unit->base_qty) : 0,
                 ];
             }
