@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Cart;
-use App\Models\HeldBill;
 use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\RunningNumber;
@@ -306,107 +305,6 @@ class CartController extends Controller
         ]);
         $method->amount = round(($method->amount ?? 0) + $totalPrice, 2);
         $method->save();
-    }
-
-    /** Put the whole cart on hold and empty it, so the next customer can be served. */
-    public function hold(Request $request)
-    {
-        $request->validate(['label' => 'nullable|string|max:100']);
-        $user = auth()->user();
-
-        $lines = Cart::with('product')->where('user_id', $user->id)->orderBy('id')->get();
-        if ($lines->isEmpty()) {
-            return response()->json(['status' => 'error', 'message' => 'Cart is empty'], 422);
-        }
-
-        DB::transaction(function () use ($user, $lines, $request) {
-            HeldBill::create([
-                'user_id'     => $user->id,
-                'branch_id'   => $user->branch_id,
-                'company_id'  => optional($lines->first()->product)->company_id,
-                'label'       => $request->filled('label') ? trim($request->label) : null,
-                'items'       => $lines->map(fn ($l) => [
-                    'product_id'      => $l->product_id,
-                    'product_unit_id' => $l->product_unit_id,
-                    'quantity'        => (float) $l->quantity,
-                    'single_price'    => (float) $l->single_price,
-                    'total_price'     => (float) $l->total_price,
-                ])->values()->all(),
-                'total_item'  => (int) round($lines->sum('quantity')),
-                'total_price' => round($lines->sum('total_price'), 2),
-            ]);
-            Cart::where('user_id', $user->id)->delete();
-        });
-
-        return response()->json(['status' => 'ok']);
-    }
-
-    /** This cashier's bills on hold, newest first. */
-    public function held()
-    {
-        $bills = HeldBill::where('user_id', auth()->id())->latest()->get()
-            ->map(fn ($b) => [
-                'id'          => $b->id,
-                'label'       => $b->label,
-                'lines'       => count($b->items ?? []),
-                'total_item'  => $b->total_item,
-                'total_price' => (float) $b->total_price,
-                'held_at'     => $b->created_at->format('d/m/Y h:i A'),
-            ]);
-
-        return response()->json($bills);
-    }
-
-    /** Bring a held bill back into the (empty) cart. */
-    public function resume(Request $request)
-    {
-        $request->validate(['id' => 'required|integer']);
-        $userId = auth()->id();
-
-        $bill = HeldBill::where('user_id', $userId)->where('id', $request->id)->first();
-        if (!$bill) {
-            return response()->json(['status' => 'error', 'message' => 'Held bill not found'], 404);
-        }
-        if (Cart::where('user_id', $userId)->exists()) {
-            return response()->json(['status' => 'error', 'message' => 'Cart is not empty. Checkout, hold or empty the current cart first.'], 422);
-        }
-
-        $skipped = 0;
-        DB::transaction(function () use ($bill, $userId, &$skipped) {
-            foreach ($bill->items ?? [] as $item) {
-                // an item deleted or switched off since the bill was held cannot be sold
-                $product = Product::where('id', $item['product_id'])->where('is_active', true)->first();
-                $unitOk  = empty($item['product_unit_id'])
-                    || ProductUnit::where('id', $item['product_unit_id'])->where('product_id', $item['product_id'])->where('is_active', true)->exists();
-                if (!$product || !$unitOk) {
-                    $skipped++;
-                    continue;
-                }
-                Cart::create([
-                    'user_id'         => $userId,
-                    'product_id'      => $item['product_id'],
-                    'product_unit_id' => $item['product_unit_id'] ?: null,
-                    'quantity'        => $item['quantity'],
-                    'single_price'    => $item['single_price'],
-                    'total_price'     => $item['total_price'],
-                ]);
-            }
-            $bill->delete();
-        });
-
-        return response()->json([
-            'status'  => 'ok',
-            'skipped' => $skipped,
-            'message' => $skipped ? "$skipped item(s) are no longer available and were left out." : null,
-        ]);
-    }
-
-    /** Throw away a held bill. */
-    public function deleteHeld(Request $request)
-    {
-        HeldBill::where('user_id', auth()->id())->where('id', $request->id)->delete();
-
-        return response()->json(['status' => 'ok']);
     }
 
     public function empty_cart()

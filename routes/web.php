@@ -38,10 +38,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/cart/update', [App\Http\Controllers\CartController::class, 'update']);
     Route::post('/cart/remove', [App\Http\Controllers\CartController::class, 'remove']);
     Route::post('/cart/placeorder', [App\Http\Controllers\CartController::class, 'place']);
-    Route::post('/cart/hold', [App\Http\Controllers\CartController::class, 'hold']);
-    Route::get('/cart/held', [App\Http\Controllers\CartController::class, 'held']);
-    Route::post('/cart/resume', [App\Http\Controllers\CartController::class, 'resume']);
-    Route::post('/cart/held/delete', [App\Http\Controllers\CartController::class, 'deleteHeld']);
     Route::get('/notifications', [App\Http\Controllers\NotificationController::class, 'index'])->name('notifications');
 });
 

@@ -317,17 +317,6 @@
 
         .key-hint { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.45); font: 600 12px 'Segoe UI', sans-serif; vertical-align: middle; }
 
-        .btn-hold {
-            background: #f59e0b;
-            color: white;
-        }
-
-        .btn-hold:hover:not(:disabled) {
-            background: #d97706;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
-        }
-
         .btn:disabled {
             opacity: 0.4;
             cursor: not-allowed;
@@ -476,9 +465,6 @@
                         <button class="btn btn-print js-finish" id="completePrintBtn" onclick="completeOrder(true)" disabled>
                             <span class="btn-text">{{ __('🖨 Completed & Print Receipt') }}</span> <kbd class="key-hint">P</kbd>
                             <span class="spinner-border spinner-border-sm d-none" role="status"></span>
-                        </button>
-                        <button class="btn btn-hold" id="holdBtn" onclick="holdBill()">
-                            {{ __('⏸ Hold Bill') }}
                         </button>
                     </div>
                 </div>
@@ -658,42 +644,6 @@
                 console.error('Error placing order:', err);
                 alert(@json(__('Failed to place order. Please try again.')));
                 resetButton();
-            });
-        }
-
-        // park this cart so the next customer can be served; resume it from the counter
-        function holdBill() {
-            if (cart.length === 0) {
-                alert(@json(__('Cart is empty!')));
-                return;
-            }
-            const label = prompt(@json(__('Hold this bill. Customer name / note (optional):')), '');
-            if (label === null) return;   // cancelled
-
-            const btn = document.getElementById('holdBtn');
-            btn.disabled = true;
-
-            fetch('/cart/hold', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                },
-                body: JSON.stringify({ label: label.trim() })
-            })
-            .then(res => res.json().catch(() => ({ status: 'error', message: 'Server error (' + res.status + ')' })))
-            .then(data => {
-                if (data.status === 'ok') {
-                    window.location.href = '/counter';
-                } else {
-                    alert(@json(__('Failed to hold bill')) + ': ' + (data.message || @json(__('Unknown error'))));
-                    btn.disabled = false;
-                }
-            })
-            .catch(() => {
-                alert(@json(__('Failed to hold bill. Please try again.')));
-                btn.disabled = false;
             });
         }
 

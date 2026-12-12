@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Approved refunds / advances / expenses in a date range (Home totals, branch totals,
- * Company Report) and a cashier's held bills newest first. Each index is skipped
+ * Company Report). Each index is skipped
  * if one already covers it, so this is safe on any copy of the database.
  */
 return new class extends Migration
@@ -15,7 +15,6 @@ return new class extends Migration
         'refunds'       => [['status', 'status_at']],
         'staff_borrows' => [['status', 'status_at']],
         'expenses'      => [['status', 'status_at']],
-        'held_bills'    => [['user_id', 'created_at']],
     ];
 
     public function up(): void
