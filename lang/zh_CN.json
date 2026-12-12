@@ -211,6 +211,7 @@
     "From company": "调出公司",
     "From item (sending company)": "调出商品（发货公司）",
     "From login to closing, at most one full shift. Salary per minute = shift salary ÷ shift minutes (3 decimals).": "从登录到结班，最多算一个完整班次。每分钟薪水 = 每班薪水 ÷ 班次分钟数（3位小数）。",
+    "From login to closing, at most one full shift. Salary per minute = shift salary ÷ shift minutes (6 decimals); the total is rounded to 2 decimals.": "从登录到结班，最多算一个完整班次。每分钟薪水 = 每班薪水 ÷ 班次分钟数（6位小数）；总额四舍五入到2位小数。",
     "From the stock you have added (stock on hand). Updates by itself.": "根据您已入库的库存（现有库存）计算，会自动更新。",
     "Generate": "生成",
     "Given when saved": "保存后自动生成",

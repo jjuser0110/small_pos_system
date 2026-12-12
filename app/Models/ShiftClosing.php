@@ -92,9 +92,10 @@ class ShiftClosing extends Model
      * Close this shift and save its pay (every way a shift closes goes through here):
      *   minutes worked  = login (the record is created at login) -> close, whole minutes,
      *                     at most one full shift (the 15-min early login / grace is not extra pay)
-     *   salary / minute = shift salary / shift length in minutes, to 3 decimals (RM 50 / 720 = 0.069)
-     *   pay             = minutes x salary per minute, to 2 decimals (715 x 0.069 = 49.335 -> 49.34)
-     * Worked in whole thousandths of a ringgit so the rounding is always exact.
+     *   salary / minute = shift salary / shift length in minutes, to 6 decimals (RM 50 / 720 = 0.069444)
+     *   pay             = minutes x salary per minute, total rounded to 2 decimals
+     *                     (715 x 0.069444 = 49.65246 -> 49.65; 720 minutes = the full RM 50.00)
+     * Worked in whole millionths of a ringgit so the rounding is always exact.
      * The pay is kept with the shift: a later salary change does not alter past shifts.
      */
     public function close($at): void
@@ -127,9 +128,12 @@ class ShiftClosing extends Model
         $data = ['worked_minutes' => $minutes];
         $salary = $this->user?->shift_salary;
         if ($salary !== null) {
-            $rateThousandths = (int) round(((float) $salary / $shiftMinutes) * 1000);   // 0.069 -> 69
-            $payCents = intdiv($minutes * $rateThousandths + 5, 10);                  // 49335 -> 4934
-            $data['salary_per_minute'] = $rateThousandths / 1000;
+            // per minute to 6 decimals: RM 50 / 720 = 0.069444 (whole millionths of a ringgit)
+            $rateMillionths = (int) round(((float) $salary / $shiftMinutes) * 1000000);
+            $payCents = $minutes >= $shiftMinutes
+                ? (int) round((float) $salary * 100)                       // a full shift pays exactly the shift salary
+                : intdiv($minutes * $rateMillionths + 5000, 10000);        // 715 x 0.069444 = 49.65246 -> 49.65
+            $data['salary_per_minute'] = $rateMillionths / 1000000;
             $data['salary_amount'] = $payCents / 100;
         }
         return $data;

@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\BuildsPosData;
 use Tests\TestCase;
 
-/** Pay per shift: login -> close minutes x (shift salary / 720, 3 decimals), saved when the shift closes. */
+/** Pay per shift: login -> close minutes x (shift salary / 720, 6 decimals), total to 2 decimals, saved when the shift closes. */
 class ShiftPayTest extends TestCase
 {
     use RefreshDatabase, BuildsPosData;
@@ -29,7 +29,7 @@ class ShiftPayTest extends TestCase
         return ShiftClosing::openOrStart($staff, $this->company);
     }
 
-    public function test_the_example_50_for_11h55m_pays_49_34(): void
+    public function test_rm50_for_11h55m_pays_49_65(): void
     {
         $staff = $this->makeUser(5, $this->company, ['shift' => 'AM', 'shift_salary' => 50]);
         $shift = $this->shiftFrom($staff, '2026-12-12 10:00');
@@ -38,8 +38,8 @@ class ShiftPayTest extends TestCase
         $shift->refresh();
 
         $this->assertSame(715, $shift->worked_minutes);
-        $this->assertEquals(0.069, $shift->salary_per_minute);   // 50 / 720 = 0.0694 -> 0.069
-        $this->assertEquals(49.34, $shift->salary_amount);        // 715 x 0.069 = 49.335 -> 49.34
+        $this->assertEquals(0.069444, $shift->salary_per_minute);   // 50 / 720 = 0.0694444 -> 0.069444
+        $this->assertEquals(49.65, $shift->salary_amount);           // 715 x 0.069444 = 49.65246 -> 49.65
     }
 
     public function test_pay_is_at_most_one_full_shift(): void
@@ -49,7 +49,19 @@ class ShiftPayTest extends TestCase
 
         $shift->close(Carbon::parse('2026-12-12 22:10'));        // 12h20m
         $this->assertSame(720, $shift->fresh()->worked_minutes);
-        $this->assertEquals(49.68, $shift->fresh()->salary_amount);   // 720 x 0.069
+        $this->assertEquals(50.00, $shift->fresh()->salary_amount, 'a full shift pays the full shift salary');
+    }
+
+    public function test_full_12_hours_pays_exactly_the_shift_salary_and_one_minute_less_counts_by_the_minute(): void
+    {
+        $staff = $this->makeUser(5, $this->company, ['shift' => 'AM', 'shift_salary' => 50]);
+        $full = $this->shiftFrom($staff, '2026-12-12 10:00');
+        $full->close(Carbon::parse('2026-12-12 22:00'));          // exactly 12 hours
+        $this->assertEquals(50.00, $full->fresh()->salary_amount);
+
+        $short = $this->shiftFrom($staff, '2026-12-13 10:00');
+        $short->close(Carbon::parse('2026-12-13 21:59'));         // 719 minutes x 0.069444 = 49.930236
+        $this->assertEquals(49.93, $short->fresh()->salary_amount);
     }
 
     public function test_closing_button_saves_the_pay_and_a_later_salary_change_keeps_it(): void
@@ -61,11 +73,11 @@ class ShiftPayTest extends TestCase
         $this->actingAs($staff)->get('http://shopa.test/shift_closing')->assertOk();
         $shift->refresh();
         $this->assertSame(360, $shift->worked_minutes);
-        $this->assertEquals(0.083, $shift->salary_per_minute);    // 60 / 720 = 0.0833
-        $this->assertEquals(29.88, $shift->salary_amount);        // 360 x 0.083
+        $this->assertEquals(0.083333, $shift->salary_per_minute);  // 60 / 720 = 0.0833333
+        $this->assertEquals(30.00, $shift->salary_amount);           // 360 x 0.083333 = 29.99988 -> 30.00
 
         $staff->update(['shift_salary' => 100]);
-        $this->assertEquals(29.88, $shift->fresh()->salary_amount, 'past shifts keep their pay');
+        $this->assertEquals(30.00, $shift->fresh()->salary_amount, 'past shifts keep their pay');
     }
 
     public function test_shift_closed_by_the_server_at_shift_end_saves_the_pay(): void
@@ -77,7 +89,7 @@ class ShiftPayTest extends TestCase
         $this->actingAs($staff)->get('http://shopa.test/counter')->assertRedirect(route('shift_closing.last_slip'));
         $shift->refresh();
         $this->assertSame(705, $shift->worked_minutes);           // 10:30 -> 22:15
-        $this->assertEquals(48.65, $shift->salary_amount);        // 705 x 0.069 = 48.645 -> 48.65
+        $this->assertEquals(48.96, $shift->salary_amount);        // 705 x 0.069444 = 48.95802 -> 48.96
     }
 
     public function test_no_shift_salary_means_no_pay_but_minutes_are_kept(): void
@@ -93,12 +105,12 @@ class ShiftPayTest extends TestCase
     public function test_staff_profile_lists_each_shift_pay_and_the_month_total(): void
     {
         $staff = $this->makeUser(5, $this->company, ['shift' => 'AM', 'shift_salary' => 50]);
-        $this->shiftFrom($staff, '2026-12-01 10:00')->close(Carbon::parse('2026-12-01 21:55'));   // 49.34
-        $this->shiftFrom($staff, '2026-12-02 10:00')->close(Carbon::parse('2026-12-02 22:00'));   // 49.68
+        $this->shiftFrom($staff, '2026-12-01 10:00')->close(Carbon::parse('2026-12-01 21:55'));   // 49.65
+        $this->shiftFrom($staff, '2026-12-02 10:00')->close(Carbon::parse('2026-12-02 22:00'));   // full shift: 50.00
 
         $this->actingAs($this->makeUser(1))->get(route('company_staff.show', [$staff, 'month' => '2026-12']))->assertOk()
-            ->assertSee('Shift pay')->assertSee('11h 55m')->assertSee('RM 0.069')
-            ->assertSee('RM 49.34')->assertSee('RM 49.68')->assertSee('RM 99.02');
+            ->assertSee('Shift pay')->assertSee('11h 55m')->assertSee('RM 0.069444')
+            ->assertSee('RM 49.65')->assertSee('RM 50.00')->assertSee('RM 99.65');
     }
 
     public function test_past_shifts_closed_before_the_salary_was_set_can_be_counted(): void
@@ -117,13 +129,13 @@ class ShiftPayTest extends TestCase
         $this->actingAs($this->makeUser(3, $this->company))->post(route('company_staff.fillPay', $staff))->assertForbidden();
 
         $this->actingAs($boss)->post(route('company_staff.fillPay', $staff))->assertSessionHasNoErrors();
-        $this->assertEquals(49.34, $old->fresh()->salary_amount);   // 715 x 0.069
+        $this->assertEquals(49.65, $old->fresh()->salary_amount);   // 715 x 0.069444
         $this->assertNotNull($old->fresh()->closing_time);
 
         // a shift that already has pay is never changed
         $staff->update(['shift_salary' => 100]);
         $this->actingAs($boss)->post(route('company_staff.fillPay', $staff));
-        $this->assertEquals(49.34, $old->fresh()->salary_amount);
+        $this->assertEquals(49.65, $old->fresh()->salary_amount);
     }
 
     public function test_server_command_counts_all_staff_past_shifts(): void
@@ -134,6 +146,6 @@ class ShiftPayTest extends TestCase
         $staff->update(['shift_salary' => 50]);
 
         $this->artisan('shifts:fill-pay')->expectsOutput('Pay worked out for 1 past shift(s).')->assertSuccessful();
-        $this->assertEquals(49.68, $old->fresh()->salary_amount);   // 720 x 0.069
+        $this->assertEquals(50.00, $old->fresh()->salary_amount);   // full shift
     }
 }

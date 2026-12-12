@@ -95,7 +95,7 @@
                 </form>
             @endif
             <h5 class="card-title mb-0">{{ __('Shift pay') }} · {{ \Carbon\Carbon::parse($month . '-01')->translatedFormat('F Y') }}</h5>
-            <small class="text-muted">{{ __('From login to closing, at most one full shift. Salary per minute = shift salary ÷ shift minutes (3 decimals).') }}</small>
+            <small class="text-muted">{{ __('From login to closing, at most one full shift. Salary per minute = shift salary ÷ shift minutes (6 decimals); the total is rounded to 2 decimals.') }}</small>
         </div>
         <div class="table-responsive">
             <table class="table mb-0">
@@ -113,7 +113,7 @@
                         <td>{{ $s->created_at?->format('d/m H:i') }}</td>
                         <td>@if($s->closing_time){{ \Carbon\Carbon::parse($s->closing_time)->format('d/m H:i') }}@else<span class="badge bg-label-warning">{{ __('Still open') }}</span>@endif</td>
                         <td class="text-end">@if($s->worked_minutes !== null){{ intdiv($s->worked_minutes, 60) }}h {{ $s->worked_minutes % 60 }}m <small class="text-muted">({{ $s->worked_minutes }} min)</small>@endif</td>
-                        <td class="text-end">{{ $s->salary_per_minute !== null ? 'RM ' . number_format($s->salary_per_minute, 3) : '' }}</td>
+                        <td class="text-end">{{ $s->salary_per_minute !== null ? 'RM ' . number_format($s->salary_per_minute, 6) : '' }}</td>
                         <td class="text-end fw-semibold">{{ $s->salary_amount !== null ? money($s->salary_amount) : ($s->closing_time ? '—' : '') }}</td>
                     </tr>
                     @empty

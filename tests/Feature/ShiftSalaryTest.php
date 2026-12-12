@@ -41,13 +41,13 @@ class ShiftSalaryTest extends TestCase
         // the month salary is the pay saved on each closed shift, less approved advances
         $this->travelTo(\Carbon\Carbon::parse('2026-12-01 10:00'));
         $shift = \App\Models\ShiftClosing::openOrStart($ali, $company);
-        $shift->close(\Carbon\Carbon::parse('2026-12-01 22:00'));   // 720 min x (65.50 / 720 = 0.091) = 65.52
+        $shift->close(\Carbon\Carbon::parse('2026-12-01 22:00'));   // a full shift pays the full RM 65.50
         $advance = StaffBorrow::create(['user_id' => $ali->id, 'branch_id' => $company->branch_id, 'company_id' => $company->id,
             'amount' => 20, 'status' => 'approved', 'status_at' => '2026-12-02 12:00:00']);
         $advance->forceFill(['created_at' => '2026-12-02 12:00:00'])->save();
 
         $this->actingAs($boss)->get(route('company_staff.show', [$ali, 'month' => '2026-12']))->assertOk()
-            ->assertSee('Salary this month')->assertSee('RM 65.52')->assertSee('RM 45.52');
+            ->assertSee('Salary this month')->assertSee('RM 65.50')->assertSee('RM 45.50');
     }
 
     public function test_advance_page_links_the_staff_name_to_their_profile(): void
