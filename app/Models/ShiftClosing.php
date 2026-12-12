@@ -107,11 +107,15 @@ class ShiftClosing extends Model
     /**
      * A shift that closed before its staff had a shift salary: work out its pay now with
      * the salary set today, from its saved login and close times. Shifts that already have
-     * pay are never changed. Returns true when pay was filled in.
+     * pay are left alone unless $recount (then their pay is worked out again with today's
+     * salary and rule). Returns true when pay was filled in / changed.
      */
-    public function fillPay(): bool
+    public function fillPay(bool $recount = false): bool
     {
-        if (!$this->closing_time || $this->salary_amount !== null || $this->user?->shift_salary === null) {
+        if (!$this->closing_time || $this->user?->shift_salary === null) {
+            return false;
+        }
+        if ($this->salary_amount !== null && !$recount) {
             return false;
         }
         $this->update($this->payFor(\Carbon\Carbon::parse($this->closing_time)));

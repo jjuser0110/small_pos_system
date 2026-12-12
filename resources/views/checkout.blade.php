@@ -424,7 +424,7 @@
                 <div class="section-title">{{ __('Payment Method') }}</div>
                 <div class="payment-methods">
                     @foreach($payment_method as $row=> $payment)
-                    <div class="payment-method @if($row == 0) active @endif" data-method="{{ $payment->payment_method_name??'' }}" onclick="selectPayment('{{ $payment->payment_method_name??'' }}')">
+                    <div class="payment-method @if($row == 0) active @endif" data-method="{{ $payment->payment_method_name??'' }}" onclick="selectPayment(this.dataset.method)">
                         <!-- <div class="payment-icon">💳</div> -->
                         <div class="payment-name">{{ $payment->payment_method_name??'' }}</div>
                     </div>
@@ -524,8 +524,14 @@
             `).join('');
         }
 
+        // money in whole sen, so 3.40 paid for a 3.40 total is exactly enough (no floating-point leftovers)
+        function toSen(amount) {
+            return Math.round(amount * 100) / 100;
+        }
+
         function calculateTotals() {
-            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            // in whole sen: plain decimals make 1.10 + 2.30 = 3.4000000000000004, and RM 3.40 paid looked "insufficient"
+            const subtotal = cart.reduce((sum, item) => sum + Math.round(item.price * item.quantity * 100), 0) / 100;
             totalAmount = subtotal;
 
             document.getElementById('subtotal').textContent = `RM ${subtotal.toFixed(2)}`;
@@ -544,7 +550,10 @@
             document.querySelectorAll('.payment-method').forEach(el => {
                 el.classList.remove('active');
             });
-            document.querySelector(`[data-method="${method}"]`).classList.add('active');
+            // match by data, not a CSS selector, so names like "Touch 'n Go" work too
+            document.querySelectorAll('.payment-method').forEach(el => {
+                if (el.dataset.method === method) el.classList.add('active');
+            });
 
             calculateChange();
         }
@@ -556,7 +565,7 @@
 
         function calculateChange() {
             const received = parseFloat(document.getElementById('amountReceived').value) || 0;
-            const change = received - totalAmount;
+            const change = toSen(received - totalAmount);
 
             const changeDisplay = document.getElementById('changeDisplay');
             const insufficientMsg = document.getElementById('insufficientMsg');
@@ -595,7 +604,7 @@
             }
 
             const received = parseFloat(document.getElementById('amountReceived').value) || 0;
-            if (received < totalAmount) {
+            if (toSen(received - totalAmount) < 0) {
                 alert(@json(__('Insufficient payment amount!')));
                 return;
             }
@@ -609,7 +618,7 @@
             spinner.classList.remove('d-none');
             btnText.textContent = @json(__('Processing...'));
 
-            const change = received - totalAmount;
+            const change = toSen(received - totalAmount);
 
             const orderData = {
                 payment_method: selectedPaymentMethod,

@@ -51,4 +51,32 @@ class CheckoutFinishTest extends TestCase
         // a reprint from elsewhere keeps the normal Back / Print buttons
         $this->actingAs($staff)->get($url)->assertOk()->assertDontSee('id="allDoneBtn"', false);
     }
+
+    public function test_checkout_counts_money_in_whole_sen(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-12 12:00'));
+        $company = $this->makeCompany($this->makeBranch(), 'A', 'shopa.test');
+        $staff = $this->makeUser(5, $company, ['shift' => 'AM']);
+
+        // RM 0.68 x 5 used to total 3.4000000000000004, so RM 3.40 paid by QR looked "insufficient"
+        $html = $this->actingAs($staff)->get('http://shopa.test' . route('checkout', [], false))->assertOk()->getContent();
+        $this->assertStringContainsString('Math.round(item.price * item.quantity * 100)', $html);
+        $this->assertStringContainsString('if (toSen(received - totalAmount) < 0)', $html);
+        $this->assertStringContainsString('const change = toSen(received - totalAmount);', $html);
+    }
+
+    public function test_new_shift_dashboard_still_shows_qr_and_every_payment_method(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-12 12:00'));
+        \App\Models\PaymentMethod::create(['payment_method_name' => 'Cash']);
+        \App\Models\PaymentMethod::create(['payment_method_name' => 'QR']);
+        $company = $this->makeCompany($this->makeBranch(), 'A', 'shopa.test');
+        $staff = $this->makeUser(5, $company, ['shift' => 'AM']);
+        \App\Models\ShiftClosing::openOrStart($staff, $company);   // fresh shift, no sales yet
+
+        $res = $this->actingAs($staff)->get('http://shopa.test/home')->assertOk();
+        $cards = $res->viewData('paymentCards')->pluck('amount', 'name')->all();
+        $this->assertSame(['Cash' => 0.0, 'QR' => 0.0], $cards);
+        $res->assertSee('By payment method')->assertSee('QR');
+    }
 }

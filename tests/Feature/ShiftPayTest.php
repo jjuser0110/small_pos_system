@@ -148,4 +148,24 @@ class ShiftPayTest extends TestCase
         $this->artisan('shifts:fill-pay')->expectsOutput('Pay worked out for 1 past shift(s).')->assertSuccessful();
         $this->assertEquals(50.00, $old->fresh()->salary_amount);   // full shift
     }
+
+    public function test_recount_fixes_shifts_already_paid_with_the_old_rule(): void
+    {
+        $staff = $this->makeUser(5, $this->company, ['shift' => 'AM', 'shift_salary' => 50]);
+        $shift = $this->shiftFrom($staff, '2026-12-01 10:00');
+        $shift->close(\Carbon\Carbon::parse('2026-12-01 22:00'));
+        // pay saved by the old 3-decimal rule: 720 x 0.069 = 49.68
+        $shift->update(['salary_per_minute' => 0.069, 'salary_amount' => 49.68]);
+
+        // a plain run leaves paid shifts alone
+        $this->artisan('shifts:fill-pay')->expectsOutput('Pay worked out for 0 past shift(s).');
+        $this->assertEquals(49.68, $shift->fresh()->salary_amount);
+
+        $this->artisan('shifts:fill-pay --recount')
+            ->expectsConfirmation("Recalculate the pay of ALL closed shifts with each staff member's current shift salary?", 'yes')
+            ->expectsOutput('Pay recalculated for 1 past shift(s).')
+            ->assertSuccessful();
+        $this->assertEquals(50.00, $shift->fresh()->salary_amount);
+        $this->assertEquals(0.069444, $shift->fresh()->salary_per_minute);
+    }
 }

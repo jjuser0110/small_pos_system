@@ -112,14 +112,14 @@
                 ['label' => 'Net',        'value' => money($shift_data ? $shift_data->netAmount() : 0), 'icon' => 'bx-money', 'main' => true],
             ]])
 
-            @if($shift_data && $shift_data->items->isNotEmpty())
+            @if($shift_data && $paymentCards->isNotEmpty())
                 <div class="fs-stats-title">
                     <h6 class="text-muted text-uppercase small fw-bold mb-0">{{ __('By payment method') }}</h6>
                 </div>
-                @include('layouts.stats', ['stats' => $shift_data->items->map(fn ($item) => [
-                    'label' => strtoupper($item->payment_method ?? ''),
-                    'value' => money($item->amount ?? 0),
-                    'icon'  => strtolower($item->payment_method ?? '') === 'cash' ? 'bx-money-withdraw' : 'bx-credit-card',
+                @include('layouts.stats', ['stats' => $paymentCards->map(fn ($m) => [
+                    'label' => strtoupper($m['name']),
+                    'value' => money($m['amount']),
+                    'icon'  => strtolower($m['name']) === 'cash' ? 'bx-money-withdraw' : 'bx-credit-card',
                 ])->all()])
             @endif
         </div>

@@ -56,8 +56,19 @@ class HomeController extends Controller
             ? StaffAttendance::where('user_id', $user->id)->where('work_date', StaffAttendance::workDateFor($user))->first()
             : null;
 
+        // every payment method gets a card (RM 0.00 until used), so QR does not "disappear" on a new shift
+        $methodTotals = collect($shift_data?->items ?? [])
+            ->groupBy(fn ($i) => strtolower(trim((string) $i->payment_method)))
+            ->map(fn ($rows) => $rows->sum('amount'));
+        $paymentCards = PaymentMethod::orderBy('id')->pluck('payment_method_name')
+            ->merge(collect($shift_data?->items ?? [])->pluck('payment_method'))   // a method used then removed still shows
+            ->filter()->unique(fn ($m) => strtolower(trim($m)))
+            ->map(fn ($m) => ['name' => $m, 'amount' => (float) ($methodTotals[strtolower(trim($m))] ?? 0)])
+            ->values();
+
         return view('home', [
             'shift_data'     => $shift_data,
+            'paymentCards'   => $paymentCards,
             'overview'       => $overview,
             'branchSummary'  => (int) $user->role_id === 1 ? $this->branchSummary($request) : null,
             'attendance'     => $attendance,
