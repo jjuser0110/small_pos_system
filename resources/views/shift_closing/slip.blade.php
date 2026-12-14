@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ __('Shift Report') }} - {{ $shift->user->name ?? '' }}</title>
     <style>
-        body { margin: 0; padding: 70px 0 110px; background: #eef1ef; font-family: 'Courier New', Courier, monospace; color: #000; }
-        .slip { width: 72mm; margin: 0 auto; padding: 4mm 3mm 6mm; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.12); font-size: 12px; line-height: 1.35; }
+        body { margin: 0; padding: 70px 0 110px; background: #eef1ef; font-family: Arial, Tahoma, 'Microsoft YaHei', 'Segoe UI', Helvetica, sans-serif; font-variant-numeric: tabular-nums; color: #000; }
+        .slip { width: 72mm; margin: 0 auto; padding: 4mm 3mm 6mm; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.12); font-size: 13px; line-height: 1.4; }
         .center { text-align: center; }
         .bold { font-weight: bold; }
-        .title { font-size: 15px; font-weight: bold; margin: 2px 0; }
+        .title { font-size: 17px; font-weight: bold; margin: 2px 0; }
         .divider { border-top: 1px dashed #000; margin: 6px 0; }
         .divider-solid { border-top: 1px solid #000; margin: 6px 0; }
         .row { display: flex; justify-content: space-between; gap: 6px; }
         .row > span:first-child { flex: 1 1 auto; min-width: 0; }
         .row > span:last-child { flex: 0 0 auto; text-align: right; white-space: nowrap; }
         .sub { padding-left: 8px; font-size: 11px; }
-        .big { font-size: 15px; font-weight: bold; }
+        .big { font-size: 17px; font-weight: bold; }
         .muted { color: #444; font-size: 11px; }
         .sign { display: flex; gap: 10px; margin-top: 22px; }
         .sign div { flex: 1; border-top: 1px solid #000; padding-top: 3px; text-align: center; font-size: 11px; }

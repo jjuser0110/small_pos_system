@@ -16,7 +16,7 @@
             margin: 0;
             padding: 70px 0 30px;
             background: #f5f5f5;
-            font-family: 'Courier New', Courier, monospace;
+            font-family: Arial, Tahoma, 'Microsoft YaHei', 'Segoe UI', Helvetica, sans-serif; font-variant-numeric: tabular-nums;
             color: #000;
         }
 
@@ -26,11 +26,11 @@
             padding: 4mm 3mm;
             background: #fff;
             box-shadow: 0 0 20px rgba(0,0,0,0.1);
-            font-size: 12px;
-            line-height: 1.35;
+            font-size: 13px;
+            line-height: 1.4;
         }
 
-        .title { text-align: center; font-size: 15px; font-weight: bold; letter-spacing: 1px; }
+        .title { text-align: center; font-size: 17px; font-weight: bold; letter-spacing: 1px; }
         .bold { font-weight: bold; }
         .divider       { border-top: 1px dashed #000; margin: 6px 0; }
         .divider-solid { border-top: 1px solid #000;  margin: 6px 0; }
@@ -54,7 +54,7 @@
         .item-detail { padding-left: 8px; }
 
         .subtotal { font-weight: bold; padding-top: 2px; }
-        .grand { font-size: 14px; font-weight: bold; }
+        .grand { font-size: 16px; font-weight: bold; }
         .footer { text-align: center; font-size: 11px; margin-top: 8px; }
 
         .screen-btn {

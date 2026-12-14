@@ -9,7 +9,7 @@
             margin: 0;
             padding: 70px 0 30px;
             background: #f5f5f5;
-            font-family: 'Courier New', Courier, monospace;
+            font-family: Arial, Tahoma, 'Microsoft YaHei', 'Segoe UI', Helvetica, sans-serif; font-variant-numeric: tabular-nums;
             color: #000;
         }
         .slip {
@@ -17,10 +17,10 @@
             padding: 4mm 3mm;
             background: #fff;
             box-shadow: 0 0 20px rgba(0,0,0,0.1);
-            font-size: 12px;
-            line-height: 1.35;
+            font-size: 13px;
+            line-height: 1.4;
         }
-        .title { text-align: center; font-size: 14px; font-weight: bold; letter-spacing: 1px; margin-bottom: 4px; }
+        .title { text-align: center; font-size: 16px; font-weight: bold; letter-spacing: 1px; margin-bottom: 4px; }
         .bold { font-weight: bold; }
         .small { font-size: 0.9em; }
         .divider       { border-top: 1px dashed #000; margin: 6px 0; }
@@ -30,7 +30,7 @@
         .row > span:last-child  { flex: 0 0 auto; text-align: right; white-space: nowrap; }
         .indent { padding-left: 8px; }
         .shift-head { font-weight: bold; overflow-wrap: anywhere; }
-        .net { font-size: 14px; font-weight: bold; }
+        .net { font-size: 16px; font-weight: bold; }
         .footer { text-align: center; font-size: 11px; }
         .screen-btn {
             position: fixed; top: 20px; padding: 10px 18px; color: #fff; border: none;
