@@ -16,7 +16,51 @@ class Company extends Model
         'company_name',
         'company_code',
         'domain',
+        'logo',
     ];
+
+    /** Uploaded logos live here, inside public/ (no storage:link needed). */
+    public const LOGO_DIR = 'uploads/company-logos';
+
+    /** The logo shown when a company has not uploaded its own. */
+    public const DEFAULT_LOGO = 'assets/logo-fsmart.svg';
+
+    /** This company's own logo URL, or null when it uses the default. */
+    public function logoUrl(): ?string
+    {
+        if (!$this->logo || !is_file(public_path($this->logo))) {
+            return null;
+        }
+
+        return asset($this->logo) . '?v=' . filemtime(public_path($this->logo));
+    }
+
+    /** The company whose domain this page is opened on (looked up once per request). */
+    public static function forHost(?string $host = null): ?self
+    {
+        static $found = [];
+        $host = self::normalizeDomain($host ?? request()->getHost());
+        if ($host === null) {
+            return null;
+        }
+        if (!array_key_exists($host, $found)) {
+            $found[$host] = self::where('domain', $host)->first();
+        }
+
+        return $found[$host];
+    }
+
+    /** Logo for the current domain: its company's uploaded logo, else the default FsMart logo. */
+    public static function currentLogoUrl(): string
+    {
+        try {
+            $url = self::forHost()?->logoUrl();
+        } catch (\Throwable $e) {
+            $url = null;   // e.g. before the migration has run
+        }
+
+        return $url ?? asset(self::DEFAULT_LOGO) . '?v=2';
+    }
 
     /** Store domains as a bare lowercase host: "https://www.ShopA.com/" -> "shopa.com". */
     public static function normalizeDomain(?string $value): ?string

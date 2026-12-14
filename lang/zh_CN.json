@@ -592,5 +592,12 @@
     "⚠️ Insufficient Payment Amount!": "⚠️ 付款金额不足！",
     "✓ Complete": "✓ 完成",
     "✓ Completed": "✓ 完成",
-    "🖨 Completed & Print Receipt": "🖨 完成并打印收据"
+    "🖨 Completed & Print Receipt": "🖨 完成并打印收据",
+    "Own logo": "自定义标志",
+    "Default logo": "默认标志",
+    "Use the default logo": "使用默认标志",
+    "New logo (not saved yet)": "新标志（尚未保存）",
+    "Shown on the login page and menu when this domain is opened. PNG, JPG, WEBP or SVG, up to 2 MB. Leave empty to keep the current logo.": "打开此域名时显示在登录页和菜单上。PNG、JPG、WEBP 或 SVG，最大 2 MB。留空则保留当前标志。",
+    "This SVG file could not be read.": "无法读取此 SVG 文件。",
+    "This SVG has scripts or links in it and cannot be used. Please save it again as a plain SVG, or use PNG.": "此 SVG 含有脚本或链接，无法使用。请重新保存为普通 SVG，或改用 PNG。"
 }

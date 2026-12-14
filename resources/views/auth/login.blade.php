@@ -63,7 +63,7 @@
       {{-- left: brand panel (desktop and tablet landscape) --}}
       <aside class="fs-auth-hero">
         <div>
-          <span class="fs-auth-logo"><img src="{{ asset('assets/logo-fsmart.svg') }}?v=2" alt="FsMart" /></span>
+          <span class="fs-auth-logo"><img src="{{ \App\Models\Company::currentLogoUrl() }}" alt="FsMart" /></span>
         </div>
         <div>
           <h1>{{ __('Sell faster. Know your stock. See your profit.') }}</h1>
@@ -80,7 +80,7 @@
       {{-- right: sign in --}}
       <main class="fs-auth-panel">
         <div class="fs-auth-top">
-          <a href="{{ route('home') }}" class="fs-auth-mobile-logo"><img src="{{ asset('assets/logo-fsmart.svg') }}?v=2" alt="FsMart" /></a>
+          <a href="{{ route('home') }}" class="fs-auth-mobile-logo"><img src="{{ \App\Models\Company::currentLogoUrl() }}" alt="FsMart" /></a>
           @include('layouts.pref-switch', ['variant' => 'plain'])
         </div>
 

@@ -592,5 +592,12 @@
     "⚠️ Insufficient Payment Amount!": "⚠️ Jumlah Bayaran Tidak Mencukupi!",
     "✓ Complete": "✓ Selesai",
     "✓ Completed": "✓ Selesai",
-    "🖨 Completed & Print Receipt": "🖨 Selesai & Cetak Resit"
+    "🖨 Completed & Print Receipt": "🖨 Selesai & Cetak Resit",
+    "Own logo": "Logo sendiri",
+    "Default logo": "Logo asal",
+    "Use the default logo": "Guna logo asal",
+    "New logo (not saved yet)": "Logo baharu (belum disimpan)",
+    "Shown on the login page and menu when this domain is opened. PNG, JPG, WEBP or SVG, up to 2 MB. Leave empty to keep the current logo.": "Dipaparkan di halaman log masuk dan menu apabila domain ini dibuka. PNG, JPG, WEBP atau SVG, sehingga 2 MB. Biarkan kosong untuk kekalkan logo sekarang.",
+    "This SVG file could not be read.": "Fail SVG ini tidak dapat dibaca.",
+    "This SVG has scripts or links in it and cannot be used. Please save it again as a plain SVG, or use PNG.": "SVG ini mengandungi skrip atau pautan dan tidak boleh digunakan. Sila simpan semula sebagai SVG biasa, atau guna PNG."
 }

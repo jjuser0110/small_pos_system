@@ -44,10 +44,12 @@ class CompanyController extends Controller
         $request->validate([
             'branch_id' => 'required|exists:branches,id',
             'domain'    => $this->domainRules(),
+            'logo'      => $this->logoRules(),
         ]);
         $this->authorizeBranchId($request->branch_id);
 
-        Company::create($request->only(['branch_id', 'company_name', 'company_code', 'domain']));
+        $company = Company::create($request->only(['branch_id', 'company_name', 'company_code', 'domain']));
+        $this->saveLogo($request, $company);
 
         return redirect()->route('company.index')->withSuccess('Data saved');
     }
@@ -73,12 +75,14 @@ class CompanyController extends Controller
         $request->validate([
             'branch_id' => 'sometimes|required|exists:branches,id',
             'domain'    => $this->domainRules($company),
+            'logo'      => $this->logoRules(),
         ]);
         if ($request->has('branch_id')) {
             $this->authorizeBranchId($request->branch_id);
         }
 
         $company->update($request->only(['branch_id', 'company_name', 'company_code', 'domain']));
+        $this->saveLogo($request, $company);
         return redirect()->route('company.index')->withSuccess('Data updated');
     }
 
@@ -106,6 +110,69 @@ class CompanyController extends Controller
     {
         if (!$this->userCanAccess($branchId, null)) {
             abort(403, 'Access denied');
+        }
+    }
+
+    private function logoRules(): array
+    {
+        // PNG / JPG / WEBP / SVG up to 2 MB. An SVG can carry scripts, so one with any script,
+        // event handler, javascript: link, embedded HTML or outside file in it is refused.
+        // some SVGs are read as plain text/XML by the server, so an .svg is checked by its content below instead
+        $type = $this->isSvg(request()->file('logo')) ? 'extensions:svg' : 'mimes:png,jpg,jpeg,webp';
+        return ['nullable', 'file', $type, 'max:2048',
+            function ($attribute, $file, $fail) {
+                if (!$this->isSvg($file)) {
+                    return;
+                }
+                $svg = (string) file_get_contents($file->getRealPath());
+                if (!preg_match('/<svg[\s>]/i', $svg)) {
+                    $fail(__('This SVG file could not be read.'));
+                    return;
+                }
+                $unsafe = [
+                    '/<\s*script/i', '/<\s*foreignObject/i', '/<\s*iframe/i', '/<\s*embed/i', '/<\s*object/i',
+                    '/\son[a-z]+\s*=/i',                          // onload=, onclick= ...
+                    '/javascript\s*:/i', '/vbscript\s*:/i', '/data\s*:\s*text\/html/i',
+                    '/<!ENTITY/i',                                  // XML entity tricks
+                    '/(xlink:)?href\s*=\s*["\']\s*(https?:)?\/\//i',  // pulls in an outside file
+                    '/@import/i',
+                ];
+                foreach ($unsafe as $pattern) {
+                    if (preg_match($pattern, $svg)) {
+                        $fail(__('This SVG has scripts or links in it and cannot be used. Please save it again as a plain SVG, or use PNG.'));
+                        return;
+                    }
+                }
+            },
+        ];
+    }
+
+    private function isSvg($file): bool
+    {
+        return $file && (strtolower($file->getClientOriginalExtension()) === 'svg'
+            || in_array($file->getMimeType(), ['image/svg+xml', 'image/svg'], true));
+    }
+
+    /** New upload replaces the old logo; "use default logo" removes it. */
+    private function saveLogo(Request $request, Company $company): void
+    {
+        if ($request->hasFile('logo')) {
+            $file = $request->file('logo');
+            $ext  = $this->isSvg($file) ? 'svg' : strtolower($file->extension());
+            $name = 'company-' . $company->id . '-' . time() . '.' . $ext;
+            $file->move(public_path(Company::LOGO_DIR), $name);
+            $this->deleteLogoFile($company->logo);
+            $company->update(['logo' => Company::LOGO_DIR . '/' . $name]);
+        } elseif ($request->boolean('remove_logo') && $company->logo) {
+            $this->deleteLogoFile($company->logo);
+            $company->update(['logo' => null]);
+        }
+    }
+
+    private function deleteLogoFile(?string $path): void
+    {
+        if ($path && str_starts_with($path, Company::LOGO_DIR . '/') && is_file(public_path($path))) {
+            @unlink(public_path($path));
         }
     }
 

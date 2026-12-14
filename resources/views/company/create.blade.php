@@ -57,6 +57,29 @@
                         @endforeach
                     </select>
                 </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="logo">{{ __('Logo') }}</label>
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <div class="border rounded p-2 d-flex align-items-center justify-content-center bg-white" style="width:160px;height:70px">
+                            <img id="logoPreview" src="{{ isset($company) && $company->logoUrl() ? $company->logoUrl() : asset(\App\Models\Company::DEFAULT_LOGO).'?v=2' }}"
+                                 data-default="{{ asset(\App\Models\Company::DEFAULT_LOGO) }}?v=2" alt="{{ __('Logo') }}" style="max-width:100%;max-height:100%;object-fit:contain">
+                        </div>
+                        <small class="text-muted" id="logoNote">
+                            @if(isset($company) && $company->logoUrl()) {{ __('Own logo') }} @else {{ __('Default logo') }} @endif
+                        </small>
+                    </div>
+                    <input type="file" class="form-control" name="logo" id="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg">
+                    <small class="text-muted">{{ __('Shown on the login page and menu when this domain is opened. PNG, JPG, WEBP or SVG, up to 2 MB. Leave empty to keep the current logo.') }}</small>
+                    @error('logo')
+                        <small class="text-danger d-block">{{ $message }}</small>
+                    @enderror
+                    @if(isset($company) && $company->logo)
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" name="remove_logo" value="1" id="remove_logo">
+                            <label class="form-check-label" for="remove_logo">{{ __('Use the default logo') }}</label>
+                        </div>
+                    @endif
+                </div>
                 <hr>
                 <div class="col-12">
                     <button type="submit" name="submitButton" class="btn btn-primary">{{ __('Submit') }}</button>
@@ -72,4 +95,23 @@
 @endsection
 
 @section('scripts')
+<script>
+    // preview the chosen logo before saving
+    (function () {
+        var input = document.getElementById('logo'), img = document.getElementById('logoPreview'),
+            note = document.getElementById('logoNote'), remove = document.getElementById('remove_logo'),
+            saved = img.getAttribute('src');
+        input.addEventListener('change', function () {
+            if (input.files && input.files[0]) {
+                img.src = URL.createObjectURL(input.files[0]);
+                note.textContent = @json(__('New logo (not saved yet)'));
+                if (remove) remove.checked = false;
+            }
+        });
+        if (remove) remove.addEventListener('change', function () {
+            if (remove.checked) { input.value = ''; img.src = img.dataset.default; note.textContent = @json(__('Default logo')); }
+            else { img.src = saved; note.textContent = @json(__('Own logo')); }
+        });
+    })();
+</script>
 @endsection

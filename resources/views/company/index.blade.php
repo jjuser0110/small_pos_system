@@ -30,6 +30,7 @@
                             <th>{{ __('Company Name') }}</th>
                             <th>{{ __('Company Code') }}</th>
                             <th>{{ __('Domain') }}</th>
+                            <th>{{ __('Logo') }}</th>
                             <th>{{ __('Actions') }}</th>
                         </tr>
                     </thead>
@@ -41,6 +42,13 @@
                             <td>{{$row->company_name??""}}</td>
                             <td>{{$row->company_code??""}}</td>
                             <td>{{$row->domain??""}}</td>
+                            <td>
+                                @if($row->logoUrl())
+                                    <span class="d-inline-flex align-items-center justify-content-center bg-white rounded p-1" style="width:90px;height:36px"><img src="{{ $row->logoUrl() }}" alt="" style="max-width:100%;max-height:100%;object-fit:contain"></span>
+                                @else
+                                    <small class="text-muted">{{ __('Default logo') }}</small>
+                                @endif
+                            </td>
                             <td>
                                 <a href="{{ route('company.edit',$row) }}" onclick="showLoading()"><i class="fa-solid fa-pen-to-square"></i></a>
                                 <a style="color:red;cursor:pointer" onclick="if(confirm('Are you sure you want to delete?')){showLoading();window.location.href='{{ route('company.destroy',$row) }}'}"><i class="fa-solid fa-trash"></i></a>
