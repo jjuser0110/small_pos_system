@@ -89,10 +89,10 @@
             <div class="divider"></div>
         @endif
 
-        <div class="bold">{{ __('Profit') }}</div>
+        <!-- <div class="bold">{{ __('Profit') }}</div>
         <div class="row"><span>{{ __('Net Sales') }}</span><span>{{ money($p['net_sales']) }}</span></div>
         <div class="row"><span>- {{ __('Capital') }}</span><span>{{ money($p['cost']) }}</span></div>
-        <div class="row bold"><span>{{ __('Gross Profit') }}</span><span>{{ money($p['profit']) }}</span></div>
+        <div class="row bold"><span>{{ __('Gross Profit') }}</span><span>{{ money($p['profit']) }}</span></div> -->
 
         @if($waiting)
             <div class="divider"></div>
