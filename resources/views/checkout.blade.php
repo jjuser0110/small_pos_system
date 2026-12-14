@@ -556,11 +556,13 @@
             });
 
             calculateChange();
+            document.getElementById('amountReceived').focus();   // so Enter finishes the sale next
         }
 
         function setQuickAmount(amount) {
             document.getElementById('amountReceived').value = amount;
             calculateChange();
+            document.getElementById('amountReceived').focus();   // so Enter finishes the sale next
         }
 
         function calculateChange() {
@@ -643,7 +645,7 @@
                     // the cart is already emptied by the server
                     window.location.href = withPrint
                         ? '/receipt/' + data.order_id + '?print=1'
-                        : '/counter?done=1&change=' + change.toFixed(2);
+                        : '/counter?done=1&change=' + change.toFixed(2) + '&total=' + totalAmount.toFixed(2) + '&paid=' + received.toFixed(2);
                 } else {
                     alert(@json(__('Failed to place order')) + ': ' + (data.message || @json(__('Unknown error'))));
                     resetButton();
@@ -676,7 +678,8 @@
             const isEnter = e.key === 'Enter';
             const isP = e.key === 'p' || e.key === 'P';
             if (!isEnter && !isP) return;
-            if (isEnter && e.target.tagName === 'BUTTON') return;
+            // quick-amount buttons (RM 10/20/50/100) keep focus after a tap; Enter there should still finish the sale
+            if (isEnter && e.target.tagName === 'BUTTON' && !e.target.classList.contains('quick-amount-btn')) return;
             if (isP && (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type !== 'number'))) return;
             e.preventDefault();
             calculateChange();

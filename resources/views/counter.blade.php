@@ -540,12 +540,63 @@ loadCart();
 searchInput.focus();
 </script>
 @if(request()->boolean('done'))
-{{-- just finished a sale with "Completed": a short message, then the URL is cleaned so a refresh does not show it again --}}
-<div id="saleDone" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#16a34a;color:#fff;padding:12px 22px;border-radius:12px;font:600 16px 'Segoe UI',sans-serif;box-shadow:0 10px 28px rgba(22,163,74,.35);text-align:center">
-    ✓ {{ __('Completed') }}@if(is_numeric(request('change'))) · {{ __('Change') }}: {{ money((float) request('change')) }}@endif
+{{-- just finished a sale with "Completed": a receipt-style box in the middle of the screen for 15 seconds (or until Close / × / Esc), then the URL is cleaned so a refresh does not show it again --}}
+<style>
+    #saleDone { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:9999;
+        width:min(360px,90vw); box-sizing:border-box; padding:28px 24px 20px;
+        background:#fff; color:#1f2a24; border-radius:20px; border-top:6px solid #16a34a;
+        box-shadow:0 0 0 100vmax rgba(15,23,20,.25), 0 24px 60px rgba(0,0,0,.30);
+        text-align:center; font-family:'Segoe UI',sans-serif; overflow:hidden; animation:saleDoneIn .2s ease-out; }
+    @keyframes saleDoneIn { from { opacity:0; transform:translate(-50%,-50%) scale(.92); } }
+    #saleDone .sd-x { position:absolute; top:10px; right:10px; width:38px; height:38px; border:0; border-radius:50%;
+        background:#f1f5f2; color:#5b6b62; font-size:22px; line-height:1; cursor:pointer; }
+    #saleDone .sd-x:hover { background:#e3ebe6; color:#1f2a24; }
+    #saleDone .sd-icon { width:64px; height:64px; margin:0 auto 10px; border-radius:50%; background:#dcfce7; color:#16a34a;
+        display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:800; }
+    #saleDone .sd-title { font-size:20px; font-weight:700; color:#15803d; margin-bottom:14px; }
+    #saleDone .sd-rows { border-top:1px dashed #d4ddd8; border-bottom:1px dashed #d4ddd8; padding:10px 4px; margin-bottom:14px; }
+    #saleDone .sd-row { display:flex; justify-content:space-between; font-size:16px; padding:3px 0; color:#4b5a52; }
+    #saleDone .sd-row b { color:#1f2a24; }
+    #saleDone .sd-change { background:#f0fdf4; border:2px solid #86efac; border-radius:14px; padding:12px 10px; margin-bottom:16px; }
+    #saleDone .sd-label { font-size:14px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#15803d; }
+    #saleDone .sd-amount { font-size:44px; font-weight:800; line-height:1.15; color:#14532d; word-break:break-word; }
+    #saleDone .sd-ok { width:100%; border:0; border-radius:12px; padding:14px; font-size:18px; font-weight:700;
+        background:#16a34a; color:#fff; cursor:pointer; box-shadow:0 6px 16px rgba(22,163,74,.3); }
+    #saleDone .sd-ok:hover { background:#15803d; }
+    #saleDone .sd-bar { position:absolute; left:0; bottom:0; height:5px; width:100%; background:#16a34a;
+        transform-origin:left; animation:saleDoneBar 15s linear forwards; }
+    @keyframes saleDoneBar { to { transform:scaleX(0); } }
+</style>
+<div id="saleDone" role="alertdialog" aria-live="assertive">
+    <button type="button" class="sd-x" aria-label="{{ __('Close') }}" title="{{ __('Close') }}" onclick="closeSaleDone()">&times;</button>
+    <div class="sd-icon">✓</div>
+    <div class="sd-title">{{ __('Completed') }}</div>
+    @if(is_numeric(request('total')) && is_numeric(request('paid')))
+        <div class="sd-rows">
+            <div class="sd-row"><span>{{ __('Total') }}</span><b>{{ money((float) request('total')) }}</b></div>
+            <div class="sd-row"><span>{{ __('Amount Received') }}</span><b>{{ money((float) request('paid')) }}</b></div>
+        </div>
+    @endif
+    @if(is_numeric(request('change')))
+        <div class="sd-change">
+            <div class="sd-label">{{ __('Change') }}</div>
+            <div class="sd-amount">{{ money((float) request('change')) }}</div>
+        </div>
+    @endif
+    <button type="button" class="sd-ok" onclick="closeSaleDone()">{{ __('Close') }} <small style="opacity:.75;font-weight:600">(Esc)</small></button>
+    <div class="sd-bar"></div>
 </div>
 <script>
-    setTimeout(function () { var el = document.getElementById('saleDone'); if (el) el.remove(); }, 4000);
+    function closeSaleDone() {
+        var el = document.getElementById('saleDone');
+        if (el) el.remove();
+        document.removeEventListener('keydown', saleDoneEsc);
+        var s = document.getElementById('barcode');
+        if (s) s.focus();
+    }
+    function saleDoneEsc(e) { if (e.key === 'Escape') closeSaleDone(); }
+    document.addEventListener('keydown', saleDoneEsc);
+    setTimeout(closeSaleDone, 15000);
     history.replaceState(null, '', location.pathname);
 </script>
 @endif
