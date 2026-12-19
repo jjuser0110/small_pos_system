@@ -4,15 +4,20 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Concerns\ManagerApprovable;
 
 /**
  * Money a staff member paid from the counter for the shop (e.g. toilet cleaner).
- * Pending until the superadmin approves; then it is cut from that shift's sales.
+ * Pending until the superadmin (or a branch manager, when the branch allows it) approves; then it is cut from that shift's sales.
  * Unlike an advance it is the shop's cost, not money the staff owes.
  */
 class Expense extends Model
 {
     use SoftDeletes;
+    use ManagerApprovable;
+
+    const APPROVAL_FLAG    = 'managers_can_approve_expense';
+    const REQUESTER_COLUMN = 'user_id';
 
     protected $fillable = [
         'user_id', 'branch_id', 'company_id', 'shift_closing_id',
@@ -30,11 +35,4 @@ class Expense extends Model
     public function shift()    { return $this->belongsTo(ShiftClosing::class, 'shift_closing_id'); }
     public function branch()   { return $this->belongsTo(Branch::class)->withTrashed(); }
     public function company()  { return $this->belongsTo(Company::class)->withTrashed(); }
-
-    /** Expenses waiting for this user to decide: only the superadmin decides. */
-    public static function pendingFor($user)
-    {
-        $query = self::where('status', 'pending');
-        return (int) ($user->role_id ?? 0) === 1 ? $query : $query->whereRaw('1 = 0');
-    }
 }

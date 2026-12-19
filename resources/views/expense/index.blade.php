@@ -24,7 +24,7 @@
                 <div class="col-12 d-flex flex-wrap align-items-center gap-2">
                     <button type="submit" class="btn btn-primary"><i class="bx bx-send me-1"></i> {{ __('Submit') }}</button>
                     <a href="{{ route('counter') }}" class="btn btn-outline-secondary"><i class="bx bx-arrow-back me-1"></i> {{ __('Back to counter') }}</a>
-                    <small class="text-muted">{{ __('Money you paid for the shop. Waits for superadmin approval; if approved it is taken from this shift\'s sales. It is not an advance.') }}</small>
+                    <small class="text-muted">{{ __('Money you paid for the shop. Waits for approval; if approved it is taken from this shift\'s sales. It is not an advance.') }}</small>
                 </div>
             </form>
         </div>
@@ -55,7 +55,7 @@
                         <th>{{ __('Status') }}</th>
                         <th>{{ __('Processed By') }}</th>
                         <th>{{ __('Processed At') }}</th>
-                        @if(Auth::user()->role_id == 1)<th>{{ __('Action') }}</th>@endif
+                        @if($showActions)<th>{{ __('Action') }}</th>@endif
                     </tr>
                 </thead>
                 <tbody>
@@ -75,9 +75,9 @@
                         </td>
                         <td>{{ $e->approver->name ?? '' }}</td>
                         <td>{{ $e->status_at?->format('d M Y H:i') }}</td>
-                        @if(Auth::user()->role_id == 1)
+                        @if($showActions)
                         <td style="white-space:nowrap">
-                            @if($e->status == 'pending')
+                            @if($e->status == 'pending' && $e->canBeDecidedBy(Auth::user()))
                                 <div class="d-flex gap-2">
                                     <form method="post" action="{{ route('expense.approve', $e) }}" class="m-0" onsubmit="return confirm(@json(__('Approve this expense? It will be taken from the shift sales.')))">
                                         @csrf
@@ -109,7 +109,7 @@ $(function(){
         pageLength: 10,
         lengthMenu: [5, 10, 25, 50, 75, 100],
         order: [[0, 'desc']],
-        @if(Auth::user()->role_id == 1)
+        @if($showActions)
         columnDefs: [{ orderable: false, targets: -1 }],
         @endif
     });

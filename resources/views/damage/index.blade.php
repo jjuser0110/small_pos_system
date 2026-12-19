@@ -38,7 +38,7 @@
                 </div>
                 <div class="col-12">
                     <button type="submit" class="btn btn-primary">{{ __('Submit') }}</button>
-                    <small class="text-muted ms-2">{{ __('Stock is only removed after the superadmin approves.') }}</small>
+                    <small class="text-muted ms-2">{{ __('Stock is only removed after it is approved.') }}</small>
                 </div>
             </form>
         </div>
@@ -80,7 +80,7 @@
                         </td>
                         <td>{{ $d->approver->name ?? '' }}<br><small>{{ $d->status_at }}</small></td>
                         <td style="white-space:nowrap">
-                            @if($d->status == 'pending' && $canApprove)
+                            @if($d->status == 'pending' && $d->canBeDecidedBy(Auth::user()))
                                 <div class="d-flex gap-2">
                                     <form method="post" action="{{ route('damage.approve', $d) }}" class="m-0" onsubmit="return confirm('Approve? {{ $d->quantity + 0 }} will be removed from stock.')">
                                         @csrf

@@ -30,6 +30,9 @@
                             <th>{{ __('Branch Code') }}</th>
                             <th>{{ __('Managers add staff') }}</th>
                             <th>{{ __('Managers approve advances') }}</th>
+                            <th>{{ __('Managers approve expenses') }}</th>
+                            <th>{{ __('Managers approve refunds') }}</th>
+                            <th>{{ __('Managers approve damage') }}</th>
                             <th>{{ __('Managers view Company Report') }}</th>
                             <th>{{ __('Actions') }}</th>
                         </tr>
@@ -42,6 +45,9 @@
                             <td>{{$row->branch_code??""}}</td>
                             <td>@if($row->managers_can_add_staff)<span class="badge bg-label-success">{{ __('Yes') }}</span>@else<span class="badge bg-label-secondary">{{ __('No') }}</span>@endif</td>
                             <td>@if($row->managers_can_approve_advance)<span class="badge bg-label-success">{{ __('Yes') }}</span>@else<span class="badge bg-label-secondary">{{ __('No') }}</span>@endif</td>
+                            <td>@if($row->managers_can_approve_expense)<span class="badge bg-label-success">{{ __('Yes') }}</span>@else<span class="badge bg-label-secondary">{{ __('No') }}</span>@endif</td>
+                            <td>@if($row->managers_can_approve_refund)<span class="badge bg-label-success">{{ __('Yes') }}</span>@else<span class="badge bg-label-secondary">{{ __('No') }}</span>@endif</td>
+                            <td>@if($row->managers_can_approve_damage)<span class="badge bg-label-success">{{ __('Yes') }}</span>@else<span class="badge bg-label-secondary">{{ __('No') }}</span>@endif</td>
                             <td>@if($row->managers_can_view_company_report)<span class="badge bg-label-success">{{ __('Yes') }}</span>@else<span class="badge bg-label-secondary">{{ __('No') }}</span>@endif</td>
                             <td>
                                 <a href="{{ route('branch.edit',$row) }}" onclick="showLoading()"><i class="fa-solid fa-pen-to-square"></i></a>

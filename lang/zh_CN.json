@@ -599,5 +599,16 @@
     "New logo (not saved yet)": "新标志（尚未保存）",
     "Shown on the login page and menu when this domain is opened. PNG, JPG, WEBP or SVG, up to 2 MB. Leave empty to keep the current logo.": "打开此域名时显示在登录页和菜单上。PNG、JPG、WEBP 或 SVG，最大 2 MB。留空则保留当前标志。",
     "This SVG file could not be read.": "无法读取此 SVG 文件。",
-    "This SVG has scripts or links in it and cannot be used. Please save it again as a plain SVG, or use PNG.": "此 SVG 含有脚本或链接，无法使用。请重新保存为普通 SVG，或改用 PNG。"
+    "This SVG has scripts or links in it and cannot be used. Please save it again as a plain SVG, or use PNG.": "此 SVG 含有脚本或链接，无法使用。请重新保存为普通 SVG，或改用 PNG。",
+    "Branch managers can approve expenses": "分行经理可以批准开支",
+    "Branch managers can approve refunds": "分行经理可以批准退款",
+    "Branch managers can approve damage": "分行经理可以批准损坏",
+    "When ticked, this branch's managers can approve or reject counter expenses for their own branch. When not ticked, only the superadmin can.": "勾选后，本分行经理可以批准或拒绝本分行的柜台开支。未勾选时，只有超级管理员可以。",
+    "When ticked, this branch's managers can approve or reject refunds for their own branch. When not ticked, only the superadmin can.": "勾选后，本分行经理可以批准或拒绝本分行的退款。未勾选时，只有超级管理员可以。",
+    "When ticked, this branch's managers can approve or reject damage reports for their own branch (stock is removed on approval). When not ticked, only the superadmin can.": "勾选后，本分行经理可以批准或拒绝本分行的损坏报告（批准后扣除库存）。未勾选时，只有超级管理员可以。",
+    "Managers approve expenses": "经理可批开支",
+    "Managers approve refunds": "经理可批退款",
+    "Managers approve damage": "经理可批损坏",
+    "Money you paid for the shop. Waits for approval; if approved it is taken from this shift's sales. It is not an advance.": "您为店铺支付的费用。等待批准；批准后会从本班次销售额中扣除。这不是预支。",
+    "Stock is only removed after it is approved.": "批准后才会扣除库存。"
 }

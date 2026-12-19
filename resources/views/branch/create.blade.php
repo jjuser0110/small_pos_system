@@ -51,6 +51,30 @@
                 </div>
                 <div class="col-12">
                     <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="managers_can_approve_expense" name="managers_can_approve_expense" value="1"
+                               @checked(old('managers_can_approve_expense', $branch->managers_can_approve_expense ?? false))>
+                        <label class="form-check-label fw-semibold" for="managers_can_approve_expense">{{ __('Branch managers can approve expenses') }}</label>
+                    </div>
+                    <small class="text-muted">{{ __('When ticked, this branch\'s managers can approve or reject counter expenses for their own branch. When not ticked, only the superadmin can.') }}</small>
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="managers_can_approve_refund" name="managers_can_approve_refund" value="1"
+                               @checked(old('managers_can_approve_refund', $branch->managers_can_approve_refund ?? false))>
+                        <label class="form-check-label fw-semibold" for="managers_can_approve_refund">{{ __('Branch managers can approve refunds') }}</label>
+                    </div>
+                    <small class="text-muted">{{ __('When ticked, this branch\'s managers can approve or reject refunds for their own branch. When not ticked, only the superadmin can.') }}</small>
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="managers_can_approve_damage" name="managers_can_approve_damage" value="1"
+                               @checked(old('managers_can_approve_damage', $branch->managers_can_approve_damage ?? false))>
+                        <label class="form-check-label fw-semibold" for="managers_can_approve_damage">{{ __('Branch managers can approve damage') }}</label>
+                    </div>
+                    <small class="text-muted">{{ __('When ticked, this branch\'s managers can approve or reject damage reports for their own branch (stock is removed on approval). When not ticked, only the superadmin can.') }}</small>
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch" id="managers_can_view_company_report" name="managers_can_view_company_report" value="1"
                                @checked(old('managers_can_view_company_report', $branch->managers_can_view_company_report ?? false))>
                         <label class="form-check-label fw-semibold" for="managers_can_view_company_report">{{ __('Branch managers can view Company Report') }}</label>

@@ -18,7 +18,8 @@ use Throwable;
 
 /**
  * Counter refunds. The counter picks items and quantities from orders sold in
- * the current shift; the branch manager (or superadmin) approves. On approval
+ * the current shift; the superadmin approves, or a branch manager when that
+ * branch is set to "Managers approve refunds: Yes". On approval
  * the stock goes back onto the batches it was sold from and the amount is
  * taken off that shift's sales.
  */
@@ -126,7 +127,7 @@ class RefundController extends Controller
             $refund->update(['amount' => round($total, 2)]);
         });
 
-        return redirect()->route('refund.index')->withSuccess('Refund request sent. Waiting for the superadmin to approve.');
+        return redirect()->route('refund.index')->withSuccess('Refund request sent. Waiting for approval.');
     }
 
     public function approve(Refund $refund, StockService $stock)

@@ -599,5 +599,16 @@
     "New logo (not saved yet)": "Logo baharu (belum disimpan)",
     "Shown on the login page and menu when this domain is opened. PNG, JPG, WEBP or SVG, up to 2 MB. Leave empty to keep the current logo.": "Dipaparkan di halaman log masuk dan menu apabila domain ini dibuka. PNG, JPG, WEBP atau SVG, sehingga 2 MB. Biarkan kosong untuk kekalkan logo sekarang.",
     "This SVG file could not be read.": "Fail SVG ini tidak dapat dibaca.",
-    "This SVG has scripts or links in it and cannot be used. Please save it again as a plain SVG, or use PNG.": "SVG ini mengandungi skrip atau pautan dan tidak boleh digunakan. Sila simpan semula sebagai SVG biasa, atau guna PNG."
+    "This SVG has scripts or links in it and cannot be used. Please save it again as a plain SVG, or use PNG.": "SVG ini mengandungi skrip atau pautan dan tidak boleh digunakan. Sila simpan semula sebagai SVG biasa, atau guna PNG.",
+    "Branch managers can approve expenses": "Pengurus cawangan boleh luluskan perbelanjaan",
+    "Branch managers can approve refunds": "Pengurus cawangan boleh luluskan bayaran balik",
+    "Branch managers can approve damage": "Pengurus cawangan boleh luluskan kerosakan",
+    "When ticked, this branch's managers can approve or reject counter expenses for their own branch. When not ticked, only the superadmin can.": "Jika ditanda, pengurus cawangan ini boleh luluskan atau tolak perbelanjaan kaunter cawangan sendiri. Jika tidak ditanda, hanya superadmin boleh.",
+    "When ticked, this branch's managers can approve or reject refunds for their own branch. When not ticked, only the superadmin can.": "Jika ditanda, pengurus cawangan ini boleh luluskan atau tolak bayaran balik cawangan sendiri. Jika tidak ditanda, hanya superadmin boleh.",
+    "When ticked, this branch's managers can approve or reject damage reports for their own branch (stock is removed on approval). When not ticked, only the superadmin can.": "Jika ditanda, pengurus cawangan ini boleh luluskan atau tolak laporan kerosakan cawangan sendiri (stok dikeluarkan selepas diluluskan). Jika tidak ditanda, hanya superadmin boleh.",
+    "Managers approve expenses": "Pengurus lulus perbelanjaan",
+    "Managers approve refunds": "Pengurus lulus bayaran balik",
+    "Managers approve damage": "Pengurus lulus kerosakan",
+    "Money you paid for the shop. Waits for approval; if approved it is taken from this shift's sales. It is not an advance.": "Wang yang anda bayar untuk kedai. Menunggu kelulusan; jika diluluskan ia ditolak daripada jualan syif ini. Ia bukan pendahuluan.",
+    "Stock is only removed after it is approved.": "Stok hanya dikeluarkan selepas diluluskan."
 }

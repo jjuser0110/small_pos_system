@@ -14,13 +14,13 @@ use Throwable;
 
 /**
  * Damaged goods. Only the branch manager reports them (choosing the company,
- * then the item); only the superadmin approves, which removes the stock
+ * then the item); the superadmin approves (or another manager of the branch when
+ * it is set to "Managers approve damage: Yes"), which removes the stock
  * (logged as "damage"). Staff can see the list but not report.
  */
 class DamageController extends Controller
 {
     private const REPORTER_ROLES = [3];
-    private const APPROVER_ROLE = 1;
 
     public function index(Request $request)
     {
@@ -45,7 +45,7 @@ class DamageController extends Controller
         return view('damage.index', [
             'damages'    => $query->get(),
             'canReport'  => $canReport,
-            'canApprove' => (int) $user->role_id === self::APPROVER_ROLE,
+            'canApprove' => Damage::userCanApproveAny($user),
             'companies'  => $canReport ? $this->scopedCompanies() : collect(),
             'products'   => $canReport
                 ? $this->applyCompanyPick(Product::where('is_active', 1)->where('branch_id', $user->branch_id))->orderBy('product_name')
@@ -87,12 +87,12 @@ class DamageController extends Controller
             'requested_by'     => $user->id,
         ]);
 
-        return back()->withSuccess('Damage reported. Waiting for superadmin approval.');
+        return back()->withSuccess('Damage reported. Waiting for approval.');
     }
 
     public function approve(Damage $damage, StockService $stock)
     {
-        if ((int) Auth::user()->role_id !== self::APPROVER_ROLE) {
+        if (!$damage->canBeDecidedBy(Auth::user())) {
             abort(403);
         }
 
@@ -123,7 +123,7 @@ class DamageController extends Controller
 
     public function reject(Request $request, Damage $damage)
     {
-        if ((int) Auth::user()->role_id !== self::APPROVER_ROLE) {
+        if (!$damage->canBeDecidedBy(Auth::user())) {
             abort(403);
         }
 

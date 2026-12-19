@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Counter expenses: staff paid something for the shop from the counter cash
- * (e.g. toilet cleaner). Same flow as an advance - only the superadmin approves -
+ * (e.g. toilet cleaner). Same flow as an advance - the superadmin approves, or a
+ * branch manager when that branch is set to "Managers approve expenses: Yes" -
  * but it is the shop's cost, kept apart from advances. Approval cuts the amount
  * from that staff member's shift sales.
  */
@@ -36,7 +37,10 @@ class ExpenseController extends Controller
             $query->where('status', $request->status);
         }
 
-        return view('expense.index', ['expenses' => $query->get()]);
+        return view('expense.index', [
+            'expenses'    => $query->get(),
+            'showActions' => Expense::userCanApproveAny($user),
+        ]);
     }
 
     /** Staff record an expense; it belongs to the shift they are working now. */
@@ -67,7 +71,7 @@ class ExpenseController extends Controller
             'status'           => 'pending',
         ]);
 
-        return redirect()->route('expense.index')->withSuccess('Expense submitted, waiting for superadmin approval');
+        return redirect()->route('expense.index')->withSuccess('Expense submitted, waiting for approval');
     }
 
     public function approve(Expense $expense)
@@ -80,11 +84,11 @@ class ExpenseController extends Controller
         return $this->decide($expense, 'rejected', $request->reject_reason);
     }
 
-    /** Only the superadmin decides. Approval cuts the amount from the shift's sales. */
+    /** Superadmin, or an allowed manager of the expense's branch. Approval cuts the amount from the shift's sales. */
     private function decide(Expense $expense, string $status, $rejectReason = null)
     {
         $user = Auth::user();
-        if ((int) $user->role_id !== 1) {
+        if (!$expense->canBeDecidedBy($user)) {
             abort(403);
         }
 
